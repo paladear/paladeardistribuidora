@@ -128,8 +128,8 @@ html.pal-first-paint body>#loadingOverlay{visibility:visible!important}
     "name": "Argentina"
   },
   "sameAs": [
-    "https://share.google/UqiTOMwIZDdpij3fY",
-    "https://www.instagram.com/palade.ar"
+    "https://maps.app.goo.gl/MXySPy9mbBFm8oVaA",
+    "https://www.instagram.com/paladear.distribuidora"
   ],
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
@@ -197,8 +197,8 @@ html.pal-first-paint body>#loadingOverlay{visibility:visible!important}
   },
   "image": "https://mayorista.paladear.com.ar/android-chrome-may-p-512.png",
   "sameAs": [
-    "https://www.instagram.com/palade.ar",
-    "https://share.google/UqiTOMwIZDdpij3fY"
+    "https://www.instagram.com/paladear.distribuidora",
+    "https://maps.app.goo.gl/MXySPy9mbBFm8oVaA"
   ]
 }
 </script>
@@ -426,6 +426,26 @@ body:has(#productDetailMay) #cart-fab-may,body:has(#productDetailMay) #cart-fab{
 .checkout-hdr h2{flex:1;font-size:17px;font-weight:700;margin:0;color:var(--azul-dark);text-align:center}
 .checkout-summary{padding:9px 16px;background:var(--muted);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted-fg);flex-shrink:0}
 .checkout-summary b{color:var(--azul-dark);font-size:15px}
+/* ===== CUPONES ===== */
+.checkout-summary s{color:var(--muted-fg);opacity:.75;font-weight:400;margin-right:5px}
+.co-cupon{padding:10px 16px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0}
+.co-cupon[hidden]{display:none}
+.co-cupon-toggle{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--azul);
+  cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px}
+.co-cupon-toggle.hidden{display:none}
+.co-cupon-form{display:flex;gap:8px}
+.co-cupon-form.hidden{display:none}
+.co-cupon-form input{flex:1;min-width:0;height:38px;padding:0 11px;border:1.5px solid var(--muted);
+  border-radius:10px;font:inherit;font-size:14px;text-transform:uppercase;color:var(--fg);background:var(--card)}
+.co-cupon-form input:focus{outline:none;border-color:var(--azul)}
+.co-cupon-form button{height:38px;padding:0 15px;border:0;border-radius:10px;background:var(--azul);
+  color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex-shrink:0}
+.co-cupon-msg{margin:7px 0 0;font-size:12.5px;line-height:1.35}
+.co-cupon-msg:empty{display:none}
+.co-cupon-msg.err{color:#c0392b}
+.co-cupon-msg.ok{color:#1e7a4b}
+.co-cupon-msg button{background:none;border:0;padding:0;margin-left:7px;font:inherit;font-size:12.5px;
+  color:var(--muted-fg);text-decoration:underline;cursor:pointer}
 .checkout-body{padding:20px 16px;overflow-y:auto;flex:1}
 .checkout-step-lbl{font-size:15px;font-weight:600;color:var(--fg);margin:0 0 16px}
 .checkout-delivery-opts{display:flex;flex-direction:column;gap:10px}
@@ -1728,8 +1748,46 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=13">
+<script>
+/* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
+   head, fotos de diciembre en el <picture>): asi la pagina se pinta navideña
+   desde el primer frame, sin el parpadeo de encenderla por JS.
+   Este bloque solo la APAGA si no corresponde. */
+(function(){
+  var esTester=location.hostname==='localhost'||location.hostname==='127.0.0.1'||/-test(\/|$)/.test(location.pathname);
+  var forzado=esTester?new URLSearchParams(location.search).get('navidad'):null;
+  function apagar(){
+    var q=function(){
+      var b=document.body; if(b) b.classList.remove('pal-christmas');
+      document.querySelectorAll('.may-home-hero [data-pal-original]').forEach(function(el){
+        var o=el.getAttribute('data-pal-original');
+        if(el.tagName==='SOURCE') el.setAttribute('srcset',o);
+        else if(el.tagName==='IMG') el.setAttribute('src',o);
+      });
+      document.querySelectorAll('.may-hero-mob-title[data-pal-original],.may-hero-mob-sub[data-pal-original]').forEach(function(el){
+        el.innerHTML=el.getAttribute('data-pal-original');
+      });
+      var l=document.getElementById('palXmasCss'); if(l) l.remove();
+    };
+    if(document.body)q(); else document.addEventListener('DOMContentLoaded',q,{once:true});
+  }
+  if(forzado==='0'){apagar();return;}
+  if(forzado==='1')return;
+  fetch('catalogo-panel.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():{};})
+    .then(function(j){
+      var n=j&&j.config&&j.config.temporadas&&j.config.temporadas.navidad||{};
+      var ahora=Date.now(),desde=n.desde?Date.parse(n.desde):0,hasta=n.hasta?Date.parse(n.hasta):0;
+      var activo=!!n.activo&&(!desde||ahora>=desde)&&(!hasta||ahora<hasta);
+      /* Si el panel todavia no tiene la seccion navidad, se deja encendida:
+         en la mayorista ese JSON lo genera la planilla y no la trae. */
+      if(j&&j.config&&j.config.temporadas&&!activo) apagar();
+    }).catch(function(){});
+})();
+</script>
 </head>
-<body class="may-redesign may-home-view">
+<body class="may-redesign may-home-view pal-christmas">
 
 <div id="loadingOverlay">
   <div class="loader-bubbles" aria-hidden="true">
@@ -1790,7 +1848,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
     <a href="https://wa.me/5492615652251" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.84 9.84 0 0 0-8.5 14.8L2 22l5.34-1.5A9.92 9.92 0 1 0 12.04 2Zm0 17.97a8 8 0 0 1-4.08-1.12l-.29-.17-3.17.89.9-3.09-.19-.31a7.88 7.88 0 1 1 6.83 3.8Zm4.33-5.9c-.24-.12-1.4-.69-1.62-.77-.22-.08-.38-.12-.54.12-.16.24-.61.77-.75.93-.14.16-.28.18-.52.06-.24-.12-1-.37-1.91-1.18a7.1 7.1 0 0 1-1.32-1.64c-.14-.24-.01-.37.1-.49.11-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.77-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 1.99s.86 2.3.98 2.46c.12.16 1.68 2.56 4.07 3.59.57.25 1.01.39 1.36.5.57.18 1.09.16 1.5.1.46-.07 1.4-.58 1.6-1.13.2-.56.2-1.03.14-1.13-.06-.1-.22-.16-.46-.28Z"/></svg>
     </a>
-    <a href="https://www.instagram.com/palade.ar" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+    <a href="https://www.instagram.com/paladear.distribuidora" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
     </a>
     <a href="https://maps.app.goo.gl/MXySPy9mbBFm8oVaA" target="_blank" rel="noopener noreferrer" aria-label="Ubicación en Google Maps">
@@ -1909,15 +1967,15 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 <!-- Home mayorista: primera etapa del rediseño. El resto del home se suma después. -->
 <section class="may-home-hero may-home-hero-image" id="mayHomeHero" aria-label="Venta mayorista Paladear: más sabores, más oportunidades">
   <picture class="may-home-hero-media">
-    <source media="(max-width:760px)" srcset="hero-may-mobile-v2.jpg">
-    <img class="may-home-hero-bg" src="HEROMAYORISTA1.webp" width="1600" height="800" alt="Venta mayorista Paladear. Más sabores, más oportunidades. Productos saludables y de calidad por bulto cerrado para tu negocio.">
+    <source media="(max-width:760px)" srcset="seasonal/christmas/may-hero-navidad-mobile-v2.webp" data-pal-original="hero-may-mobile-v2.jpg">
+    <img class="may-home-hero-bg" src="seasonal/christmas/may-hero-navidad-desktop-v2.webp" width="1774" height="887" data-pal-original="HEROMAYORISTA1.webp" alt="Cajas de regalo de Paladear Distribuidora junto a un árbol de Navidad. Venta mayorista por bulto cerrado.">
   </picture>
   <!-- En mobile el titulo va como texto de verdad (antes venia quemado en la
        imagen y quedaba ilegible). En desktop sigue la imagen con su texto. -->
   <div class="may-hero-mob" aria-hidden="false">
     <span class="may-hero-mob-kicker">Venta mayorista</span>
-    <h1 class="may-hero-mob-title">Más sabores,<br>más oportunidades</h1>
-    <p class="may-hero-mob-sub">Productos saludables y de calidad, por bulto cerrado, para tu negocio.</p>
+    <h1 class="may-hero-mob-title" data-pal-original="Más sabores,&lt;br&gt;más oportunidades">Esta Navidad,<br>surtí tu negocio<br>con lo mejor</h1>
+    <p class="may-hero-mob-sub" data-pal-original="Productos saludables y de calidad, por bulto cerrado, para tu negocio.">Productos saludables y de calidad, por bulto cerrado.</p>
     <button type="button" class="may-hero-mob-cta" onclick="mayShowProducts()">Ver productos <span aria-hidden="true">&rarr;</span></button>
   </div>
   <button type="button" class="may-home-hero-hotspot" onclick="mayShowProducts()" aria-label="Ver productos mayoristas"></button>
@@ -2010,7 +2068,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
       <strong>Contacto</strong>
       <span>+54 9 261 565 2251</span>
       <div class="may-home-footer-socials">
-        <a href="https://www.instagram.com/palade.ar" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+        <a href="https://www.instagram.com/paladear.distribuidora" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
         <a href="https://wa.me/5492615652251" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z"/><path d="M9 8.5c.5 2.4 2.1 4 4.5 4.8l1.2-1.1 1.8.8c-.1 1.3-.9 2-2.1 2C10.8 14.7 8 12 7.7 8.5c0-1.1.7-1.9 1.7-2l.8 1.8L9 8.5Z"/></svg></a>
         <a href="https://maps.app.goo.gl/MXySPy9mbBFm8oVaA" target="_blank" rel="noopener noreferrer" aria-label="Ubicación en Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></a>
       </div>
@@ -2022,6 +2080,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
       <button type="button" onclick="mayShowHome()">Inicio</button>
       <button type="button" onclick="mayShowProducts()">Productos</button>
       <a href="catalogo.html">Lista completa</a>
+      <a href="privacidad.html">Privacidad</a>
     </nav>
   </div>
 </footer>
@@ -6863,75 +6922,8 @@ function _avisoCompartir(txt){
 window.compartirTienda = compartirTienda;
 
 
-/* ── CARTEL DE TIENDA DE PRUEBAS ──────────────────────────────────────────────
-   El mismo archivo se publica en la tienda de verdad y en la de pruebas, así que
-   el cartel se decide en el momento, mirando la carpeta. Sin esto, abrir la tester
-   sin querer y creer que es la real terminaba en sustos: precios y productos que
-   no son los que ve el cliente.
-   Va como bloque normal, no fijo: una barra flotante taparía el header y el
-   carrito. Se ve al entrar, que es cuando hace falta, y el título de la pestaña lo
-   dice siempre. */
-(function _carteldePruebas(){
-  if (!/-test(\/|$)/.test(location.pathname)) return;
-  try { document.title = '[PRUEBAS] ' + document.title; } catch(e) {}
-  var real = location.origin + location.pathname.replace('-test/', '/');
-  function _poner(){
-    // En la minorista el cartel ya existía, pero escrito al FINAL del documento y
-    // con position:sticky: pegado ahí abajo, sólo aparecía al llegar al pie de la
-    // página, o sea nunca. Se reusa el que haya y se lo manda arriba de todo.
-    var d = document.getElementById('cartelPruebas');
-    if (!d) { d = document.createElement('div'); d.id = 'cartelPruebas'; }
-    d.innerHTML = '<b>TIENDA DE PRUEBAS</b> — no es la que ven los clientes. ' +
-      '<a href="' + real + '">Ir a la tienda de verdad &rsaquo;</a>';
-    if (d.parentElement !== document.body || document.body.firstChild !== d) {
-      document.body.insertBefore(d, document.body.firstChild);
-    }
-    // Todo con !important y por id: la página tiene reglas que le ganaban al estilo
-    // puesto a mano y el cartel terminaba perdido en el medio del largo de la página.
-    var st = document.createElement('style');
-    st.textContent =
-      '#cartelPruebas{position:fixed!important;top:0!important;left:0!important;right:0!important;' +
-      'width:auto!important;margin:0!important;transform:none!important;' +
-      'z-index:2147483647!important;background:#b3261e!important;color:#fff!important;' +
-      'font:700 13px/1.45 Montserrat,system-ui,sans-serif!important;text-align:center!important;' +
-      'padding:8px 14px!important;letter-spacing:.02em!important;display:block!important;' +
-      'text-transform:none!important;' +
-      'visibility:visible!important;opacity:1!important;pointer-events:auto!important}' +
-      '#cartelPruebas a{color:#fff!important;text-decoration:underline!important;' +
-      'font-weight:800!important;white-space:nowrap}' +
-      '';
-    document.head.appendChild(st);
-    // El header y los paneles que arrancan pegados arriba se bajan lo que mide el
-    // cartel; si no, quedan debajo y no se ve ni el logo. Se mide en vivo porque en
-    // el celular el texto se parte en dos renglones y el alto cambia.
-    function _correr(){
-      var h = Math.ceil(d.getBoundingClientRect().height) || 36;
-      // Sólo se bajan los que de verdad están clavados arriba. Bajar por las dudas a
-      // cualquier cosa que se llame "header" le abría un hueco a la mayorista, que lo
-      // tiene en el flujo normal y ya se corre solo con el padding del body.
-      var sel = ['.header','.compact-header','.cart-panel','.cats-dropdown-panel',
-                 '.may-header','.may-cats-panel'];
-      var mover = [];
-      sel.forEach(function(q){
-        document.querySelectorAll(q).forEach(function(e){
-          var s = getComputedStyle(e);
-          if ((s.position === 'fixed' || s.position === 'absolute') && s.top === '0px') mover.push(q);
-        });
-      });
-      st.textContent = st.textContent.replace(/\/\*empuje\*\/[\s\S]*$/, '') +
-        '/*empuje*/body{padding-top:' + h + 'px!important}' +
-        // Lo pegado (la barra de filtro) también arranca debajo del cartel: el padding
-        // del body mueve el flujo pero no a un position:sticky.
-        ':root{--pegado-top:' + h + 'px}' +
-        (mover.length ? [...new Set(mover)].join(',') + '{top:' + h + 'px!important}' : '');
-    }
-    _correr();
-    window.addEventListener('resize', _correr);
-    setTimeout(_correr, 600);
-  }
-  if (document.body) _poner();
-  else document.addEventListener('DOMContentLoaded', _poner);
-})();
+/* El cartel de "tienda de pruebas" se quito: la URL ya lo dice. */
+
 
 function _doSearchMay(val) {
   searchTermMay = val.trim();
@@ -7348,6 +7340,117 @@ window.coCambiarNombre=function(which){
   if(inp)inp.focus();
 };
 
+/* ===== Cupones de descuento (solo mayorista) =====
+   El pedido se cierra por WhatsApp y se factura a mano, asi que esto NO es un
+   control de seguridad: el codigo viaja en el navegador y cualquiera puede
+   leerlo. Lo que hace es aplicar el descuento, mostrarlo en el resumen y
+   dejarlo escrito en el mensaje para que se valide antes de facturar.
+   Los cupones se editan en cupones.json, sin tocar este archivo. */
+var _coCupon = null;        // cupon aplicado en esta sesion
+var _coCuponesProm = null;  // la lista se baja una sola vez
+
+function _coCuponCargar(){
+  if(!_coCuponesProm){
+    _coCuponesProm = fetch('cupones.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {}; })
+      .then(function(j){ return (j && Array.isArray(j.cupones)) ? j.cupones : []; })
+      .catch(function(){ return []; });
+  }
+  return _coCuponesProm;
+}
+
+/* Devuelve '' si el cupon sirve, o el motivo para mostrarle al cliente.
+   Las fechas se arman sin zona horaria, asi que valen en la hora del cliente:
+   'hasta' es el ultimo dia INCLUSIVE (de ahi el 23:59:59). */
+function _coCuponMotivo(c){
+  if(!c) return 'Ese código no existe.';
+  if(c.activo===false) return 'Ese cupón no está disponible.';
+  if(c.desde){ var d=new Date(c.desde+'T00:00:00'); if(!isNaN(d.getTime()) && new Date()<d) return 'Ese cupón todavía no está disponible.'; }
+  if(c.hasta){ var h=new Date(c.hasta+'T23:59:59'); if(!isNaN(h.getTime()) && new Date()>h) return 'Ese cupón ya venció.'; }
+  var pct=Number(c.porcentaje);
+  if(!(pct>0 && pct<=100)) return 'Ese cupón no es válido.';
+  return '';
+}
+
+function _coCuponDescuento(total){
+  if(!_coCupon || !total || total<=0) return 0;
+  return Math.round(total * _coCupon.porcentaje / 100);
+}
+
+function _coCuponDecir(txt, ok, conQuitar){
+  var el=document.getElementById('coCuponMsg');
+  if(!el) return;
+  el.className='co-cupon-msg'+(txt?(ok?' ok':' err'):'');
+  el.textContent=txt||'';
+  if(txt && conQuitar){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent='Quitar';
+    b.onclick=coCuponQuitar;
+    el.appendChild(b);
+  }
+}
+
+function coCuponAbrir(){
+  var f=document.getElementById('coCuponForm'), t=document.getElementById('coCuponToggle');
+  if(f) f.classList.remove('hidden');
+  if(t) t.classList.add('hidden');
+  var i=document.getElementById('coCuponInput'); if(i) i.focus();
+}
+window.coCuponAbrir=coCuponAbrir;
+
+function coCuponAplicar(){
+  var i=document.getElementById('coCuponInput');
+  if(!i) return;
+  var cod=(i.value||'').trim().toUpperCase();
+  if(!cod){ _coCuponDecir('Escribí el código del cupón.',false); return; }
+  _coCuponDecir('Verificando…',true);
+  _coCuponCargar().then(function(lista){
+    var c=null;
+    for(var k=0;k<lista.length;k++){
+      if(String(lista[k].codigo||'').trim().toUpperCase()===cod){ c=lista[k]; break; }
+    }
+    var motivo=_coCuponMotivo(c);
+    if(motivo){ _coCupon=null; _coCuponDecir(motivo,false); }
+    else {
+      _coCupon={codigo:cod, porcentaje:Number(c.porcentaje)};
+      _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
+      try{ _track('cupon_aplicado_may'); }catch(e){}
+    }
+    _coRenderSummary();
+  });
+}
+window.coCuponAplicar=coCuponAplicar;
+
+function coCuponQuitar(){
+  _coCupon=null;
+  var i=document.getElementById('coCuponInput'); if(i) i.value='';
+  _coCuponDecir('',true);
+  _coRenderSummary();
+}
+window.coCuponQuitar=coCuponQuitar;
+
+/* Se llama al abrir el checkout. La caja solo aparece en mayorista: si este
+   codigo se copia a la minorista, el cupon no se activa por accidente. */
+function _coCuponReset(){
+  var esMay=(_coVenta==='mayorista');
+  var caja=document.getElementById('coCupon');
+  if(caja) caja.hidden=!esMay;
+  if(!esMay){ _coCupon=null; return; }
+  var f=document.getElementById('coCuponForm'), t=document.getElementById('coCuponToggle'),
+      i=document.getElementById('coCuponInput');
+  if(_coCupon){
+    if(f) f.classList.remove('hidden');
+    if(t) t.classList.add('hidden');
+    if(i) i.value=_coCupon.codigo;
+    _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
+  } else {
+    if(f) f.classList.add('hidden');
+    if(t) t.classList.remove('hidden');
+    if(i) i.value='';
+    _coCuponDecir('',true);
+  }
+}
+
 function abrirCheckout(venta) {
   _coVenta = venta || 'minorista';
   _coEntrega = null;
@@ -7363,6 +7466,7 @@ function abrirCheckout(venta) {
   document.getElementById('coStep2Dom').classList.add('hidden');
   document.getElementById('coTitle').textContent = 'Finalizar pedido';
   document.getElementById('coBtnBack').style.display = 'none';
+  _coCuponReset();
   _coRenderSummary();
   document.getElementById('checkoutOverlay').classList.remove('hidden');
   document.body.classList.add('checkout-open');
@@ -7414,9 +7518,13 @@ function _coRenderSummary() {
     cartMay.forEach(function(i){ total += i.l1 * i.c; });
     count = cartMay.length;
   }
+  /* Con cupon se muestra el total viejo tachado al lado del nuevo, asi el
+     resumen sigue siendo dos columnas y no se desarma el flex. */
+  var dto = isMin ? 0 : _coCuponDescuento(total);
   document.getElementById('coSummary').innerHTML =
     '<span>' + count + ' producto' + (count !== 1 ? 's' : '') + '</span>' +
-    '<span>Total: <b>$' + fmt(total) + '</b></span>';
+    '<span>Total: ' + (dto ? '<s>$' + fmt(total) + '</s>' : '') +
+    '<b>$' + fmt(total - dto) + '</b></span>';
 }
 
 function coElegirEntrega(tipo) {
@@ -7639,6 +7747,12 @@ function coEnviar() {
       lines2 += '*'+it.c+'* - '+_tc(it.n)+etiqueta +
                 (det2 ? '\n   '+det2 : '') + '\n   $'+fmt(sub)+'\n';
     });
+    var _dto2 = _coCuponDescuento(tot2);
+    if (_dto2) {
+      lines2 += '\nSubtotal: $' + fmt(tot2);
+      lines2 += '\n🎟️ Cupón ' + _coCupon.codigo + ' (-' + _coCupon.porcentaje + '%): -$' + fmt(_dto2);
+      tot2 = tot2 - _dto2;   /* el pedido se guarda con el total ya descontado */
+    }
     lines2 += '\n*TOTAL: $' + fmt(tot2) + '*\n_(Lista Mayorista)_';
     msg = lines2 + deliveryMsg + '\n\n_Pedido realizado desde el catálogo online_';
     url = 'https://wa.me/' + WA_MAYORISTA + '?text=' + encodeURIComponent(msg);
@@ -8459,6 +8573,16 @@ window.addEventListener('online', function() {
     </div>
     <!-- Resumen -->
     <div class="checkout-summary" id="coSummary"></div>
+    <!-- Cupon de descuento (solo mayorista) -->
+    <div class="co-cupon" id="coCupon" hidden>
+      <button type="button" class="co-cupon-toggle" id="coCuponToggle" onclick="coCuponAbrir()">¿Tenés un cupón de descuento?</button>
+      <div class="co-cupon-form hidden" id="coCuponForm">
+        <input id="coCuponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               maxlength="24" placeholder="Código del cupón" onkeydown="if(event.key==='Enter'){event.preventDefault();coCuponAplicar();}">
+        <button type="button" onclick="coCuponAplicar()">Aplicar</button>
+      </div>
+      <p class="co-cupon-msg" id="coCuponMsg" role="status" aria-live="polite"></p>
+    </div>
     <!-- Body dinámico -->
     <div class="checkout-body" id="coBody">
       <!-- Step 1 -->
@@ -10252,5 +10376,123 @@ body.may-redesign.checkout-open #cart-fab-may,body.may-redesign.checkout-open #b
   }
 }
 </style>
+<style id="logo-productos-sobresaliente">
+/* En Productos mobile conserva el mismo gesto de la minorista: el logo
+   mantiene su círculo completo y sobresale apenas por debajo del header. */
+@media (max-width:760px){
+  body.may-redesign.may-products-view .header .logo-wrap{
+    position:absolute;left:8px;top:8px;width:68px;height:68px;margin:0
+  }
+  body.may-redesign.may-products-view .header-inner{
+    grid-template-columns:76px minmax(0,1fr) 42px
+  }
+}
+</style>
+<script>
+/* Codigo FIESTAS5: banner en el inicio y en Productos, y popup la primera vez.
+   El codigo se lee de cupones.json, asi que cambiarlo ahi lo cambia en las dos
+   piezas y en el checkout, sin tocar este archivo. */
+(function(){
+  var CARPETA='seasonal/christmas/';
+  var COPIAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<rect x="9" y="9" width="12" height="12" rx="2.2"/>'+
+    '<path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg>';
+
+  function pieza(clase, archivo, codigo){
+    var a=document.createElement('a');
+    a.className='mcod '+clase;
+    a.href='#'; a.setAttribute('role','img');
+    a.setAttribute('aria-label','Usá el código '+codigo+' y ahorrá 5% en todo el sitio');
+    a.innerHTML='<img src="'+CARPETA+archivo+'?v=3" alt="" decoding="async">'+
+      '<button type="button" class="mcod-chip">'+
+        '<span>'+codigo+'</span>'+COPIAR+
+      '</button>'+
+      '<span class="mcod-aviso" role="status">¡Código copiado!</span>';
+    a.addEventListener('click',function(e){e.preventDefault();});
+    var chip=a.querySelector('.mcod-chip'), aviso=a.querySelector('.mcod-aviso');
+    chip.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      var listo=function(){
+        chip.classList.add('copiado'); aviso.classList.add('ver');
+        setTimeout(function(){ chip.classList.remove('copiado'); aviso.classList.remove('ver'); },1900);
+      };
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(codigo).then(listo,listo);
+        }else{
+          /* Safari viejo y http: hace falta un campo de verdad para poder copiar. */
+          var t=document.createElement('textarea');
+          t.value=codigo; t.setAttribute('readonly','');
+          t.style.cssText='position:fixed;left:-9999px;top:0';
+          document.body.appendChild(t); t.select();
+          try{document.execCommand('copy');}catch(err){}
+          document.body.removeChild(t); listo();
+        }
+      }catch(err){ listo(); }
+    });
+    return a;
+  }
+
+  function ponerBanners(codigo){
+    /* En el inicio va despues del hero: es lo primero que se ve al bajar.
+       En Productos va arriba de todo, antes del listado. */
+    var hero=document.querySelector('.may-home-hero');
+    if(hero&&!hero.parentNode.querySelector('.mcod-ban-home')){
+      var b1=pieza('mcod-ban mcod-ban-home','may-banner-codigo.webp',codigo);
+      hero.parentNode.insertBefore(b1,hero.nextSibling);
+    }
+    /* No hace falta un segundo banner en Productos: el de arriba queda a nivel
+       del body y se sigue viendo al cambiar de vista. Antes se insertaba otro
+       dentro de #mayoristaSection y aparecian los dos. */
+  }
+
+  function popup(codigo){
+    var CLAVE=(typeof window._LS==='function')?window._LS('pal_popup_codigo_v1'):'pal_popup_codigo_v1';
+    try{ if(localStorage.getItem(CLAVE))return; }catch(e){}
+    if(!document.body.classList.contains('may-home-view'))return;
+    var ov=document.createElement('div');
+    ov.className='mcodpop'; ov.id='mcodpop';
+    ov.appendChild(pieza('mcod-pop','may-popup-codigo.webp',codigo));
+    var ir=document.createElement('button');
+    ir.type='button'; ir.className='mcodpop-ir'; ir.textContent='Ver productos';
+    var x=document.createElement('button');
+    x.type='button'; x.className='mcodpop-x'; x.setAttribute('aria-label','Cerrar'); x.innerHTML='&times;';
+    ov.appendChild(ir); ov.appendChild(x);
+    document.body.appendChild(ov);
+    try{localStorage.setItem(CLAVE,String(Date.now()));}catch(e){}
+
+    function cerrar(){
+      ov.classList.remove('ver');
+      document.removeEventListener('keydown',tecla);
+      setTimeout(function(){ if(ov.parentNode)ov.parentNode.removeChild(ov); },300);
+    }
+    function tecla(e){ if(e.key==='Escape')cerrar(); }
+    x.onclick=cerrar;
+    ir.onclick=function(){ cerrar(); try{ if(typeof mayShowProducts==='function')mayShowProducts(); }catch(e){} };
+    ov.addEventListener('click',function(e){ if(e.target===ov)cerrar(); });
+    document.addEventListener('keydown',tecla);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add('ver');});});
+  }
+
+  function arrancar(){
+    if(!document.body.classList.contains('pal-christmas'))return;
+    fetch('cupones.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():{};})
+      .then(function(j){
+        var c=(j&&j.cupones||[]).filter(function(x){return x&&x.activo!==false;})[0];
+        if(!c||!c.codigo)return;
+        var codigo=String(c.codigo).toUpperCase();
+        ponerBanners(codigo);
+
+        var pre=new Image();
+        pre.onload=pre.onerror=function(){ setTimeout(function(){popup(codigo);},250); };
+        pre.src=CARPETA+'may-popup-codigo.webp?v=3';
+      }).catch(function(){});
+  }
+  if(document.readyState==='complete')setTimeout(arrancar,180);
+  else window.addEventListener('load',function(){setTimeout(arrancar,180);});
+})();
+</script>
 </body>
 </html>
