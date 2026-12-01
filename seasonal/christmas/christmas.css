@@ -167,21 +167,22 @@ body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
 .mcod-aviso.ver{opacity:1}
 
 /* ── BANNER en el inicio y en Productos ───────────────────────────────
-   En mobile va de borde a borde, sin margenes ni esquinas: pegado al hero se
-   encadena con el azul y desaparece la franja celeste del fondo, que era lo
-   que lo hacia ver "apoyado encima".
-   En escritorio no puede ir a todo el ancho (es 3:1, ocuparia media pantalla),
-   asi que va centrado con un marco dorado fino, del mismo dorado de la pieza. */
-.mcod-ban{display:block;overflow:hidden}
+   Tarjeta flotante sobre el cierre del hero. La imagen mantiene siempre su
+   proporcion completa; el recorte visual pertenece unicamente al radio del
+   contenedor. */
+body.pal-christmas.may-home-view{background:#f4efe6}
+.mcod-ban{position:relative;z-index:7;display:block;overflow:hidden;
+  border:1px solid rgba(211,168,71,.82);background:#073c7c;
+  box-shadow:0 15px 34px rgba(35,83,119,.23),0 3px 10px rgba(35,83,119,.13),
+    0 0 30px rgba(109,157,188,.16)}
 @media(max-width:760px){
-  .mcod-ban{width:100%;margin:0;border-radius:0;box-shadow:none}
+  .mcod-ban{width:calc(100% - 32px);margin:-18px 16px 24px;border-radius:14px}
 }
 @media(min-width:761px){
-  .mcod-ban{width:min(1120px,calc(100% - 56px));margin:28px auto;
+  .mcod-ban{width:min(1120px,calc(100% - 80px));margin:-22px auto 38px;
     border-radius:18px;
-    /* El marco va del mismo azul de la pieza (#073c7c, su color dominante):
-       el dorado desentonaba con el celeste del fondo. */
-    box-shadow:0 0 0 3px #073c7c, 0 16px 36px rgba(16,48,74,.22)}
+    box-shadow:0 18px 42px rgba(35,83,119,.23),0 4px 13px rgba(35,83,119,.13),
+      0 0 34px rgba(109,157,188,.16)}
 }
 
 /* ── POPUP ──────────────────────────────────────────────────────────── */
@@ -193,10 +194,9 @@ body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
 .mcodpop.ver{opacity:1}
 .mcodpop .mcod{width:min(90vw,460px);
   /* La imagen va recortada al azul pleno (sin el marco claro ni la sombra que
-     traia); el redondeo de la tarjeta, medido en 3,58% del ancho, lo repone
-     el CSS. */
-  border-radius:3.6cqw;overflow:hidden;
-  box-shadow:0 22px 44px rgba(0,0,0,.52);
+     traia); el CSS repone el redondeo y el borde dorado de la tarjeta. */
+  border:1px solid rgba(211,168,71,.88);border-radius:18px;overflow:hidden;
+  box-shadow:0 22px 44px rgba(0,0,0,.52),0 0 28px rgba(222,181,84,.17);
   transform:scale(.94) translateY(8px);transition:transform .34s cubic-bezier(.22,1,.36,1)}
 .mcodpop.ver .mcod{transform:none}
 .mcodpop-ir{border:0;border-radius:999px;cursor:pointer;min-height:50px;padding:0 30px;
