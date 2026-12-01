@@ -245,3 +245,5 @@ body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
 @media(prefers-reduced-motion:reduce){
   .pal-christmas .co-cupon-oferta{animation:none}
 }
+.pal-christmas .co-cupon-vig{margin-top:3px;color:#9fc0da;font-size:11.5px;font-weight:600}
+.pal-christmas .co-cupon-vig[hidden]{display:none}
