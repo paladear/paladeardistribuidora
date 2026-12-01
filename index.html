@@ -1748,7 +1748,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=13">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=14">
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, fotos de diciembre en el <picture>): asi la pagina se pinta navideña
@@ -7390,6 +7390,34 @@ function _coCuponDecir(txt, ok, conQuitar){
   }
 }
 
+/* El cupon del mes se muestra SOLO en el checkout, con el codigo a la vista y
+   un boton grande: antes vivia detras de un link que habia que descubrir y la
+   mayoria lo pasaba por alto. El codigo sale de cupones.json, asi que cambiarlo
+   ahi lo cambia tambien aca. */
+function _coCuponDestacar(){
+  var caja=document.getElementById('coCuponOferta');
+  if(!caja) return;
+  if(_coCupon){ caja.hidden=true; return; }
+  _coCuponCargar().then(function(lista){
+    var c=null;
+    for(var i=0;i<lista.length;i++){ if(!_coCuponMotivo(lista[i])){ c=lista[i]; break; } }
+    if(!c){ caja.hidden=true; return; }
+    _coCuponSugerido=c;
+    document.getElementById('coCuponCodigo').textContent=String(c.codigo).toUpperCase();
+    document.getElementById('coCuponTitulo').textContent='Tenés '+c.porcentaje+'% de descuento';
+    caja.hidden=false;
+  });
+}
+var _coCuponSugerido=null;
+
+function coCuponAplicarDestacado(){
+  if(!_coCuponSugerido) return;
+  var i=document.getElementById('coCuponInput');
+  if(i) i.value=String(_coCuponSugerido.codigo).toUpperCase();
+  coCuponAplicar();
+}
+window.coCuponAplicarDestacado=coCuponAplicarDestacado;
+
 function coCuponAbrir(){
   var f=document.getElementById('coCuponForm'), t=document.getElementById('coCuponToggle');
   if(f) f.classList.remove('hidden');
@@ -7413,6 +7441,7 @@ function coCuponAplicar(){
     if(motivo){ _coCupon=null; _coCuponDecir(motivo,false); }
     else {
       _coCupon={codigo:cod, porcentaje:Number(c.porcentaje)};
+      var _of=document.getElementById('coCuponOferta'); if(_of) _of.hidden=true;
       _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
       try{ _track('cupon_aplicado_may'); }catch(e){}
     }
@@ -7423,6 +7452,7 @@ window.coCuponAplicar=coCuponAplicar;
 
 function coCuponQuitar(){
   _coCupon=null;
+  _coCuponDestacar();
   var i=document.getElementById('coCuponInput'); if(i) i.value='';
   _coCuponDecir('',true);
   _coRenderSummary();
@@ -7438,6 +7468,7 @@ function _coCuponReset(){
   if(!esMay){ _coCupon=null; return; }
   var f=document.getElementById('coCuponForm'), t=document.getElementById('coCuponToggle'),
       i=document.getElementById('coCuponInput');
+  _coCuponDestacar();
   if(_coCupon){
     if(f) f.classList.remove('hidden');
     if(t) t.classList.add('hidden');
@@ -8575,7 +8606,20 @@ window.addEventListener('online', function() {
     <div class="checkout-summary" id="coSummary"></div>
     <!-- Cupon de descuento (solo mayorista) -->
     <div class="co-cupon" id="coCupon" hidden>
-      <button type="button" class="co-cupon-toggle" id="coCuponToggle" onclick="coCuponAbrir()">¿Tenés un cupón de descuento?</button>
+      <div class="co-cupon-oferta" id="coCuponOferta" hidden>
+        <span class="co-cupon-tag" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.6 13.4 12.4 21.6a2 2 0 0 1-2.8 0L2.4 14.4a2 2 0 0 1-.6-1.4V4.6a2 2 0 0 1 2-2H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/>
+            <circle cx="7.3" cy="7.3" r="1.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="co-cupon-oferta-txt">
+          <b id="coCuponTitulo">Tenés un descuento</b>
+          <small>Usá el código <b id="coCuponCodigo"></b> en este pedido</small>
+        </div>
+        <button type="button" class="co-cupon-oferta-btn" onclick="coCuponAplicarDestacado()">Aplicar</button>
+      </div>
+      <button type="button" class="co-cupon-toggle" id="coCuponToggle" onclick="coCuponAbrir()">¿Tenés otro código?</button>
       <div class="co-cupon-form hidden" id="coCuponForm">
         <input id="coCuponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
                maxlength="24" placeholder="Código del cupón" onkeydown="if(event.key==='Enter'){event.preventDefault();coCuponAplicar();}">
