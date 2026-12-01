@@ -10501,8 +10501,6 @@ body.may-redesign.checkout-open #cart-fab-may,body.may-redesign.checkout-open #b
   }
 
   function popup(codigo){
-    var CLAVE=(typeof window._LS==='function')?window._LS('pal_popup_codigo_v1'):'pal_popup_codigo_v1';
-    try{ if(localStorage.getItem(CLAVE))return; }catch(e){}
     if(!document.body.classList.contains('may-home-view'))return;
     var ov=document.createElement('div');
     ov.className='mcodpop'; ov.id='mcodpop';
@@ -10513,7 +10511,6 @@ body.may-redesign.checkout-open #cart-fab-may,body.may-redesign.checkout-open #b
     x.type='button'; x.className='mcodpop-x'; x.setAttribute('aria-label','Cerrar'); x.innerHTML='&times;';
     ov.appendChild(ir); ov.appendChild(x);
     document.body.appendChild(ov);
-    try{localStorage.setItem(CLAVE,String(Date.now()));}catch(e){}
 
     function cerrar(){
       ov.classList.remove('ver');
