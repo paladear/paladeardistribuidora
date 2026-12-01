@@ -1,0 +1,215 @@
+/* Modo navideño Paladear Distribuidora. Todo aislado bajo .pal-christmas.
+   Diciembre 2026.
+
+   Igual que en la minorista, va ENCENDIDO desde el HTML (clase en el body,
+   este archivo como <link> en el <head>, hero navideño en el <source>): si se
+   encendiera por JS se veria la pagina sin navidad unos 400ms en cada carga.
+   El logo y el regalo son PSEUDO-ELEMENTOS por la misma razon.
+
+   La ambientacion (luces, bolitas, moño, pino) viene DENTRO de la foto: aca no
+   se dibuja ninguna de esas cosas. */
+.pal-christmas .header,
+.pal-christmas .may-home-hero{overflow:visible}
+
+/* ── LOGO CON GORRO ──────────────────────────────────────────────────
+   El .logo del header trae padding + background blanco + box-shadow. El PNG de
+   Juani ya trae su propio contorno, asi que superponerlos daba dos halos. Se
+   esconde el .logo (visibility, no display, para no mover el layout) y queda
+   solo su imagen.
+   Los numeros salen de ajustar un circulo por minimos cuadrados sobre el borde
+   del webp (error medio 0,33px): el circulo ocupa el 65,7% del ancho de la
+   imagen y su centro cae en (53,6% / 57,1%). Al 152,1% del .logo-wrap el
+   circulo mide lo mismo que medía el .logo y queda centrado. */
+.pal-christmas .header .logo{visibility:hidden!important}
+/* Dos cosas del .logo-wrap:
+   - trae overflow:hidden y recortaba el gorro, que es justamente lo que
+     sobresale arriba y a la izquierda: se veia solo el circulo;
+   - trae background propio y un border de 2px blanco al 92%, que quedaba
+     como un aro traslucido alrededor del logo una vez escondida la imagen. */
+.pal-christmas .header .logo-wrap{position:relative;overflow:visible!important;
+  background:none!important;border:0!important;box-shadow:none!important}
+.pal-christmas .header .logo-wrap::after{content:'';position:absolute;z-index:12;
+  pointer-events:none;user-select:none;
+  left:-31.5%;top:-29.6%;width:152.1%;aspect-ratio:430/394;
+  background:url('may-logo-navidad.webp') center/contain no-repeat;
+  filter:drop-shadow(0 7px 12px rgba(10,34,54,.34))}
+
+/* ── DICIEMBRE SIN OFERTAS ───────────────────────────────────────────
+   Igual que en la minorista: este mes no hay ofertas, asi que se esconden las
+   dos entradas a esa seccion. */
+.pal-christmas .may-mobile-nav-link[data-may-view="ofertas"],
+.pal-christmas .hd-nav-link[data-may-view="ofertas"]{display:none!important}
+/* La barra es un grid de 5 columnas fijas: sin Ofertas quedaba la quinta vacia
+   y un hueco a la derecha. Con 4 botones, 4 columnas. */
+body.pal-christmas .may-mobile-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+
+/* ── REGALO EN EL BOTON PRODUCTOS ────────────────────────────────────
+   El mismo archivo que la minorista, en los azules del set (#29547c / #517d9c,
+   los de Home, Productos y Mi cuenta). Se cambia el `content` del <img> que ya
+   esta, en vez de dibujar un pseudo-elemento encima: asi hereda la caja, el
+   tamano y la alineacion exactos del icono original. */
+.pal-christmas .may-mobile-nav-link[data-may-view="productos"]>img{
+  content:url('icono-regalo.svg?v=2');object-fit:contain;
+  /* Hay una regla `.may-mobile-bottom-nav img[src*="catalog"]{opacity:.78}` que
+     aclaraba el icono original de catalogo. Como `content` no cambia el atributo
+     src, seguia alcanzando al regalo y lo dejaba mas claro que sus vecinos. */
+  opacity:1!important}
+
+/* El gorro sobresale 20px hacia arriba. En el inicio el logo esta a 26px y entra
+   bien, pero en Productos y las demas vistas esta a 8px y se cortaba contra el
+   borde de la pantalla (arrancaba en y=-12). */
+body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
+
+/* ── HERO ────────────────────────────────────────────────────────────
+   El texto del hero (.may-hero-mob) hasta ahora solo se mostraba en mobile:
+   en desktop el titulo venia quemado dentro de la foto. La foto navideña NO
+   trae texto, asi que el mismo bloque pasa a mostrarse tambien en desktop.
+   Los cuatro beneficios no se repiten aca a proposito: ya estan en HTML en la
+   franja «Como comprar», justo debajo del hero. */
+@media(min-width:761px){
+  body.pal-christmas .may-home-hero .may-hero-mob{
+    display:block;position:absolute;z-index:3;
+    left:max(4vw,30px);top:50%;transform:translateY(-50%);
+    max-width:min(46%,560px);color:#0b3a65;text-align:left
+  }
+  body.pal-christmas .may-home-hero span.may-hero-mob-kicker{
+    display:block;margin-bottom:12px;color:#2d6087;white-space:normal;
+    font-size:clamp(12px,1.05vw,14px);font-weight:800;letter-spacing:.22em;text-transform:uppercase
+  }
+  body.pal-christmas .may-home-hero h1.may-hero-mob-title{
+    margin:0;color:#0b3a65;white-space:normal;text-transform:none;
+    font-size:clamp(32px,3.5vw,52px);font-weight:900;
+    line-height:1.04;letter-spacing:-.03em
+  }
+  body.pal-christmas .may-home-hero p.may-hero-mob-sub{
+    max-width:30ch;margin:16px 0 0;color:#1f5178;white-space:normal;
+    font-size:clamp(15px,1.25vw,18px);font-weight:500;line-height:1.45
+  }
+  body.pal-christmas .may-home-hero button.may-hero-mob-cta{
+    display:inline-flex;align-items:center;gap:10px;margin-top:22px;
+    min-height:52px;padding:0 30px;border:0;border-radius:999px;
+    background:#2f6d99;color:#fff;font:800 16px/1 'Montserrat',sans-serif;
+    box-shadow:0 10px 24px rgba(20,60,92,.28);cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease
+  }
+  body.pal-christmas .may-home-hero button.may-hero-mob-cta:hover{
+    transform:translateY(-2px);box-shadow:0 13px 28px rgba(20,60,92,.32)}
+  /* El hotspot invisible apuntaba al boton quemado en la foto vieja. Con el
+     boton de verdad sobra, y encima tapaba clics. */
+  .pal-christmas .may-home-hero-hotspot{display:none!important}
+  /* La foto navideña es mas alta (1448x1086) que la vieja (1774x1174): se deja
+     el alto de siempre y se recorta por arriba, donde solo hay cielo. */
+  .pal-christmas.may-redesign .may-home-hero-image .may-home-hero-bg{
+    object-position:center bottom!important;transform:none!important
+  }
+}
+
+/* En mobile el bloque de texto ya existia; solo se le da aire porque el titulo
+   navideño tiene tres lineas en vez de dos. */
+@media(max-width:760px){
+  body.pal-christmas .may-home-hero .may-hero-mob{top:50px}
+  /* OJO con la especificidad: hay reglas `.may-redesign .may-home-hero h1`
+     (2 clases + 1 elemento) hechas para el hero viejo, cuando el titulo venia
+     quemado en la foto. Le ganaban a `.pal-christmas .may-hero-mob-title` y
+     dejaban el titulo en MAYUSCULAS, con nowrap y la bajada en 11,5px.
+     Por eso estos selectores llevan body + el contenedor + el elemento. */
+  body.pal-christmas .may-home-hero h1.may-hero-mob-title{
+    font-size:clamp(28px,7.6vw,34px);text-transform:none;white-space:normal;
+    line-height:1.08;letter-spacing:-.025em
+  }
+  body.pal-christmas .may-home-hero p.may-hero-mob-sub{
+    max-width:24ch;margin-top:10px;font-size:clamp(14px,3.9vw,16px);line-height:1.38
+  }
+  body.pal-christmas .may-home-hero span.may-hero-mob-kicker{white-space:normal}
+}
+
+/* ── CODIGO FIESTAS5: popup del inicio + banner ──────────────────────
+   Las dos piezas de Juani traen un recuadro punteado VACIO: el codigo va
+   encima como texto de verdad, no quemado en la imagen. Asi se puede tocar
+   para copiarlo, se lee con lector de pantalla, y cambiarlo no obliga a
+   rehacer el arte.
+   Las posiciones salen de medir el recuadro en cada imagen:
+     popup  x 30,8%→71,8%  y 69,1%→82,8%
+     banner x 52,7%→81,8%  y 54,8%→73,8%
+   El tamano del texto va en `cqw` (ancho del contenedor) para que acompane a
+   la imagen en cualquier pantalla, con un px fijo de respaldo. */
+.mcod{position:relative;display:block;container-type:inline-size}
+.mcod img{display:block;width:100%;height:auto}
+.mcod-chip{position:absolute;display:flex;align-items:center;justify-content:center;
+  gap:.5em;padding:0;margin:0;border:0;background:none;cursor:pointer;
+  /* El interior del recuadro punteado es #ddeefb, casi blanco: en blanco el
+     codigo no se leia. Va en el azul oscuro del sitio. */
+  color:#123f67;font-family:'Montserrat',sans-serif;font-weight:800;
+  letter-spacing:.04em;line-height:1;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.mcod-chip:hover{transform:scale(1.04)}
+.mcod-chip:active{transform:scale(.97)}
+.mcod-chip svg{width:1.05em;height:1.05em;flex-shrink:0;opacity:.9}
+.mcod-chip.copiado{color:#146b45}
+
+/* popup — al popup se le recorto el marco claro que traia (109px a los lados)
+   y las esquinas redondeadas quedaron transparentes, asi que ya no se ve
+   ningun borde blanco. Recortada la imagen, el recuadro quedo en otra
+   posicion y mas grande: pasa de ocupar el 41% del ancho al 48,3%. */
+.mcod-pop .mcod-chip{left:27.4%;right:24.3%;top:74.8%;bottom:8.4%;
+  font-size:18px;font-size:clamp(15px,6.3cqw,32px)}
+/* banner — sin marco: el azul llega hasta el borde. */
+/* Medido sobre el relleno real del recuadro (#ddeefb), no sobre "pixeles
+   claros": la primera medicion se habia contaminado con la linea vertical que
+   separa los dos bloques del banner y el codigo quedaba corrido a la izquierda. */
+.mcod-ban .mcod-chip{left:54.5%;right:17.9%;top:54.8%;bottom:26.2%;
+  font-size:15px;font-size:clamp(12.5px,3.6cqw,38px)}
+
+/* El aviso de copiado, abajo de la pieza */
+.mcod-aviso{position:absolute;left:50%;bottom:-2.2em;transform:translateX(-50%);
+  font:700 12.5px/1 'Montserrat',sans-serif;color:#1e7a4b;opacity:0;
+  transition:opacity .2s ease;pointer-events:none;white-space:nowrap}
+.mcod-aviso.ver{opacity:1}
+
+/* ── BANNER en el inicio y en Productos ───────────────────────────────
+   En mobile va de borde a borde, sin margenes ni esquinas: pegado al hero se
+   encadena con el azul y desaparece la franja celeste del fondo, que era lo
+   que lo hacia ver "apoyado encima".
+   En escritorio no puede ir a todo el ancho (es 3:1, ocuparia media pantalla),
+   asi que va centrado con un marco dorado fino, del mismo dorado de la pieza. */
+.mcod-ban{display:block;overflow:hidden}
+@media(max-width:760px){
+  .mcod-ban{width:100%;margin:0;border-radius:0;box-shadow:none}
+}
+@media(min-width:761px){
+  .mcod-ban{width:min(1120px,calc(100% - 56px));margin:28px auto;
+    border-radius:18px;
+    /* El marco va del mismo azul de la pieza (#073c7c, su color dominante):
+       el dorado desentonaba con el celeste del fondo. */
+    box-shadow:0 0 0 3px #073c7c, 0 16px 36px rgba(16,48,74,.22)}
+}
+
+/* ── POPUP ──────────────────────────────────────────────────────────── */
+.mcodpop{position:fixed;inset:0;z-index:10400;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:22px 18px;
+  background:rgba(8,20,34,.76);
+  backdrop-filter:blur(9px) saturate(.9);-webkit-backdrop-filter:blur(9px) saturate(.9);
+  opacity:0;transition:opacity .28s ease}
+.mcodpop.ver{opacity:1}
+.mcodpop .mcod{width:min(90vw,460px);
+  /* La imagen va recortada al azul pleno (sin el marco claro ni la sombra que
+     traia); el redondeo de la tarjeta, medido en 3,58% del ancho, lo repone
+     el CSS. */
+  border-radius:3.6cqw;overflow:hidden;
+  box-shadow:0 22px 44px rgba(0,0,0,.52);
+  transform:scale(.94) translateY(8px);transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.mcodpop.ver .mcod{transform:none}
+.mcodpop-ir{border:0;border-radius:999px;cursor:pointer;min-height:50px;padding:0 30px;
+  font:800 15.5px/1 'Montserrat',sans-serif;color:#0d2c47;
+  background:linear-gradient(180deg,#ffffff,#dbe9f3);
+  box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .18s ease}
+.mcodpop-ir:hover{transform:translateY(-2px)}
+.mcodpop-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);
+  color:#fff;font:300 26px/1 system-ui,sans-serif;
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.mcodpop-x:hover{background:rgba(255,255,255,.24)}
+@media(prefers-reduced-motion:reduce){
+  .mcodpop,.mcodpop .mcod,.mcod-chip{transition:none}
+}
