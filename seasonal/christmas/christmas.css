@@ -213,3 +213,35 @@ body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
 @media(prefers-reduced-motion:reduce){
   .mcodpop,.mcodpop .mcod,.mcod-chip{transition:none}
 }
+
+/* ── EL CUPON DEL MES, DESTACADO EN EL CHECKOUT ──────────────────────
+   Antes vivia detras de un link ("¿Tenés un cupón?") que habia que descubrir.
+   Ahora el codigo se ve de entrada, con un boton grande al lado: un toque y
+   queda aplicado. El link chico queda abajo para quien tenga otro codigo. */
+.pal-christmas .co-cupon-oferta{display:flex;align-items:center;gap:12px;
+  padding:13px 14px;border-radius:14px;
+  background:linear-gradient(135deg,#0d3a63,#14538c);
+  box-shadow:0 8px 20px rgba(13,58,99,.26);
+  animation:coCupEntra .42s cubic-bezier(.22,1,.36,1)}
+.pal-christmas .co-cupon-oferta[hidden]{display:none}
+@keyframes coCupEntra{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.pal-christmas .co-cupon-tag{flex-shrink:0;width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.14);color:#ffd98a}
+.pal-christmas .co-cupon-tag svg{width:19px;height:19px}
+.pal-christmas .co-cupon-oferta-txt{flex:1;min-width:0;line-height:1.25}
+.pal-christmas .co-cupon-oferta-txt b{display:block;color:#fff;font-size:14.5px;font-weight:800}
+.pal-christmas .co-cupon-oferta-txt small{display:block;margin-top:2px;color:#c7dcef;font-size:12.5px}
+.pal-christmas .co-cupon-oferta-txt small b{display:inline;color:#ffd98a;font-size:12.5px;letter-spacing:.04em}
+.pal-christmas .co-cupon-oferta-btn{flex-shrink:0;min-height:40px;padding:0 17px;border:0;
+  border-radius:999px;cursor:pointer;
+  font:800 13.5px/1 'Montserrat',sans-serif;color:#0d2c47;
+  background:linear-gradient(180deg,#ffe3a6,#eec070);
+  box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .16s ease}
+.pal-christmas .co-cupon-oferta-btn:hover{transform:translateY(-1px)}
+.pal-christmas .co-cupon-oferta-btn:active{transform:scale(.97)}
+/* el link de "otro código" pasa a segundo plano */
+.pal-christmas .co-cupon-toggle{margin-top:9px;font-size:12.5px;opacity:.75}
+@media(prefers-reduced-motion:reduce){
+  .pal-christmas .co-cupon-oferta{animation:none}
+}
