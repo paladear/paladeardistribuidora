@@ -1748,7 +1748,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=15">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=16">
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, fotos de diciembre en el <picture>): asi la pagina se pinta navideña
@@ -7483,8 +7483,10 @@ function _coCuponReset(){
     if(i) i.value=_coCupon.codigo;
     _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
   } else {
-    if(f) f.classList.add('hidden');
-    if(t) t.classList.remove('hidden');
+    /* El campo queda siempre abierto: el codigo se muestra arriba pero hay que
+       escribirlo o pegarlo a mano, no se aplica de un toque. */
+    if(f) f.classList.remove('hidden');
+    if(t) t.classList.add('hidden');
     if(i) i.value='';
     _coCuponDecir('',true);
   }
@@ -8626,10 +8628,9 @@ window.addEventListener('online', function() {
           <small>Usá el código <b id="coCuponCodigo"></b> en este pedido</small>
           <small class="co-cupon-vig" id="coCuponVig" hidden></small>
         </div>
-        <button type="button" class="co-cupon-oferta-btn" onclick="coCuponAplicarDestacado()">Aplicar</button>
       </div>
-      <button type="button" class="co-cupon-toggle" id="coCuponToggle" onclick="coCuponAbrir()">¿Tenés otro código?</button>
-      <div class="co-cupon-form hidden" id="coCuponForm">
+      <button type="button" class="co-cupon-toggle hidden" id="coCuponToggle" onclick="coCuponAbrir()">¿Tenés otro código?</button>
+      <div class="co-cupon-form" id="coCuponForm">
         <input id="coCuponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
                maxlength="24" placeholder="Código del cupón" onkeydown="if(event.key==='Enter'){event.preventDefault();coCuponAplicar();}">
         <button type="button" onclick="coCuponAplicar()">Aplicar</button>
