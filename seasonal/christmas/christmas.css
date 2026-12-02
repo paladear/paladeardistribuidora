@@ -175,38 +175,31 @@ body.pal-christmas.may-home-view{background:#f4efe6}
   border:1px solid rgba(211,168,71,.82);background:#073c7c;
   box-shadow:0 15px 34px rgba(35,83,119,.23),0 3px 10px rgba(35,83,119,.13),
     0 0 30px rgba(109,157,188,.16)}
-/* Transicion real detras del cupon del inicio: prolonga el celeste del hero y
-   lo funde con el crema de la seccion siguiente. No afecta la imagen ni el
-   boton de copiado. */
+/* Transicion detras del cupon del inicio: lleva el azul con el que cierra el
+   hero hasta el crema de la seccion siguiente.
+   Antes esto era la FOTO del hero repetida y desenfocada: por los costados del
+   banner asomaban las bolitas, el pino y los dorados, y la union se veia
+   sucia. Ahora son dos colores y nada mas. Las paradas intermedias estan
+   interpoladas en Lab (no en sRGB) para que el camino del azul al crema no
+   pase por un gris apagado. El azul de arranque (#7b96b2) es el promedio real
+   de la ultima franja de las dos fotos del hero: mobile #7f99b1, desktop
+   #7292ae. */
 .mcod-ban-home{overflow:visible;isolation:isolate}
 .mcod-ban-home::before{
   content:"";position:absolute;z-index:-1;left:50%;width:100vw;
-  transform:translateX(-50%) scale(1.025);transform-origin:center;
-  pointer-events:none;
-  background-image:
-    linear-gradient(180deg,
-      rgba(244,239,230,0) 0%,
-      rgba(244,239,230,0) 50%,
-      rgba(244,239,230,.76) 80%,
-      #f4efe6 100%),
-    url('may-hero-navidad-desktop-v2.webp');
-  background-size:100% 100%,cover;background-position:center,center bottom;
-  background-repeat:no-repeat;
-  filter:blur(11px)
+  transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,
+    #7b96b2 0%,
+    #9daec0 28%,
+    #bac3cd 52%,
+    #d2d5d7 72%,
+    #e5e4e0 88%,
+    #f4efe6 100%)
 }
 .mcod-ban-home>img{border-radius:inherit}
 @media(max-width:760px){
   .mcod-ban{width:calc(100% - 32px);margin:-18px 16px 24px;border-radius:14px}
-  .mcod-ban-home::before{
-    top:-22px;height:calc(100% + 56px);
-    background-image:
-      linear-gradient(180deg,
-        rgba(244,239,230,0) 0%,
-        rgba(244,239,230,0) 50%,
-        rgba(244,239,230,.76) 80%,
-        #f4efe6 100%),
-      url('may-hero-navidad-mobile-v2.webp')
-  }
+  .mcod-ban-home::before{top:-22px;height:calc(100% + 56px)}
 }
 @media(min-width:761px){
   .mcod-ban{width:min(1120px,calc(100% - 80px));margin:-22px auto 38px;
