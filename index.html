@@ -1748,7 +1748,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=20">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=21">
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, fotos de diciembre en el <picture>): asi la pagina se pinta navideña
@@ -7403,8 +7403,9 @@ function _coCuponDestacar(){
     for(var i=0;i<lista.length;i++){ if(!_coCuponMotivo(lista[i])){ c=lista[i]; break; } }
     if(!c){ caja.hidden=true; return; }
     _coCuponSugerido=c;
-    document.getElementById('coCuponCodigo').textContent=String(c.codigo).toUpperCase();
-    document.getElementById('coCuponTitulo').textContent='Tenés '+c.porcentaje+'% de descuento';
+
+    /* Ya no se muestra el codigo ni el porcentaje: eso vive en el banner y en
+       el popup. Aca solo se invita a cargarlo. */
     /* La vigencia sale de la misma fecha que corta el cupon en cupones.json:
        si se cambia ahi, el aviso cambia solo y nunca queda desfasado. */
     var vig=document.getElementById('coCuponVig');
@@ -8624,8 +8625,8 @@ window.addEventListener('online', function() {
           </svg>
         </span>
         <div class="co-cupon-oferta-txt">
-          <b id="coCuponTitulo">Tenés un descuento</b>
-          <small>Usá el código <b id="coCuponCodigo"></b> en este pedido</small>
+          <b id="coCuponTitulo">¿Tenés un código de descuento?</b>
+          <small>Escribilo o pegalo acá abajo<b id="coCuponCodigo" hidden></b></small>
           <small class="co-cupon-vig" id="coCuponVig" hidden></small>
         </div>
       </div>
