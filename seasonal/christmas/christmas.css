@@ -273,7 +273,10 @@ body.pal-christmas.may-home-view{background:#f4efe6}
    tarjeta quedaba pegada al resumen de arriba y al campo de abajo. */
 .pal-christmas .co-cupon{padding:16px!important}
 .pal-christmas .co-cupon-oferta{padding:15px 15px}
-.pal-christmas .co-cupon-oferta + .co-cupon-form{margin-top:14px}
+/* Va sobre el form directo, no con "+": entre la tarjeta y el campo queda el
+   boton "¿Tenés otro código?" oculto, asi que no son hermanos adyacentes y la
+   separacion no se aplicaba. */
+.pal-christmas .co-cupon-form{margin-top:14px}
 .pal-christmas .co-cupon-msg{margin-top:10px}
 @media(prefers-reduced-motion:reduce){
   .pal-christmas .co-cupon-oferta{animation:none}
