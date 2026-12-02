@@ -1748,7 +1748,9 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=22">
+<!-- Navidad en pausa (02-12-2026): para prenderla, volver a poner aca
+     <link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=22">
+     y la clase pal-christmas en el body, el hero y los textos navidenos. -->
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, fotos de diciembre en el <picture>): asi la pagina se pinta navideña
@@ -1787,7 +1789,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 })();
 </script>
 </head>
-<body class="may-redesign may-home-view pal-christmas">
+<body class="may-redesign may-home-view">
 
 <div id="loadingOverlay">
   <div class="loader-bubbles" aria-hidden="true">
@@ -1967,15 +1969,15 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 <!-- Home mayorista: primera etapa del rediseño. El resto del home se suma después. -->
 <section class="may-home-hero may-home-hero-image" id="mayHomeHero" aria-label="Venta mayorista Paladear: más sabores, más oportunidades">
   <picture class="may-home-hero-media">
-    <source media="(max-width:760px)" srcset="seasonal/christmas/may-hero-navidad-mobile-v2.webp" data-pal-original="hero-may-mobile-v2.jpg">
-    <img class="may-home-hero-bg" src="seasonal/christmas/may-hero-navidad-desktop-v2.webp" width="1774" height="887" data-pal-original="HEROMAYORISTA1.webp" alt="Cajas de regalo de Paladear Distribuidora junto a un árbol de Navidad. Venta mayorista por bulto cerrado.">
+    <source media="(max-width:760px)" srcset="hero-may-mobile-v2.jpg">
+    <img class="may-home-hero-bg" src="HEROMAYORISTA1.webp" width="1600" height="800" alt="Venta mayorista Paladear. Más sabores, más oportunidades. Productos saludables y de calidad por bulto cerrado para tu negocio.">
   </picture>
   <!-- En mobile el titulo va como texto de verdad (antes venia quemado en la
        imagen y quedaba ilegible). En desktop sigue la imagen con su texto. -->
   <div class="may-hero-mob" aria-hidden="false">
     <span class="may-hero-mob-kicker">Venta mayorista</span>
-    <h1 class="may-hero-mob-title" data-pal-original="Más sabores,&lt;br&gt;más oportunidades">Esta Navidad,<br>surtí tu negocio<br>con lo mejor</h1>
-    <p class="may-hero-mob-sub" data-pal-original="Productos saludables y de calidad, por bulto cerrado, para tu negocio.">Productos saludables y de calidad, por bulto cerrado.</p>
+    <h1 class="may-hero-mob-title">Más sabores,<br>más oportunidades</h1>
+    <p class="may-hero-mob-sub">Productos saludables y de calidad, por bulto cerrado, para tu negocio.</p>
     <button type="button" class="may-hero-mob-cta" onclick="mayShowProducts()">Ver productos <span aria-hidden="true">&rarr;</span></button>
   </div>
   <button type="button" class="may-home-hero-hotspot" onclick="mayShowProducts()" aria-label="Ver productos mayoristas"></button>
