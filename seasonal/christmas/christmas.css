@@ -275,3 +275,7 @@ body.pal-christmas.may-home-view{background:#f4efe6}
 }
 .pal-christmas .co-cupon-vig{margin-top:3px;color:#9fc0da;font-size:11.5px;font-weight:600}
 .pal-christmas .co-cupon-vig[hidden]{display:none}
+/* El input pasa a mayusculas lo que se escribe (asi el codigo entra siempre
+   igual), pero eso tambien alcanzaba al texto de ayuda y se leia
+   "CÓDIGO DEL CUPÓN" a los gritos. */
+.pal-christmas .co-cupon-form input::placeholder{text-transform:none}
