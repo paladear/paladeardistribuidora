@@ -264,15 +264,12 @@ body.pal-christmas.may-home-view{background:#f4efe6}
 .pal-christmas .co-cupon-oferta-txt b{display:block;color:#fff;font-size:14.5px;font-weight:800}
 .pal-christmas .co-cupon-oferta-txt small{display:block;margin-top:2px;color:#c7dcef;font-size:12.5px}
 .pal-christmas .co-cupon-oferta-txt small b{display:inline;color:#ffd98a;font-size:12.5px;letter-spacing:.04em}
-.pal-christmas .co-cupon-oferta-btn{flex-shrink:0;min-height:40px;padding:0 17px;border:0;
-  border-radius:999px;cursor:pointer;
-  font:800 13.5px/1 'Montserrat',sans-serif;color:#0d2c47;
-  background:linear-gradient(180deg,#ffe3a6,#eec070);
-  box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .16s ease}
-.pal-christmas .co-cupon-oferta-btn:hover{transform:translateY(-1px)}
-.pal-christmas .co-cupon-oferta-btn:active{transform:scale(.97)}
+/* Sin boton de aplicar: el codigo se muestra pero el cliente lo escribe o lo
+   pega. Esa es la gracia del juego, que tenga que usarlo a proposito. */
 /* el link de "otro código" pasa a segundo plano */
 .pal-christmas .co-cupon-toggle{margin-top:9px;font-size:12.5px;opacity:.75}
+.pal-christmas .co-cupon-toggle.hidden{display:none}
+.pal-christmas .co-cupon-oferta + .co-cupon-form{margin-top:10px}
 @media(prefers-reduced-motion:reduce){
   .pal-christmas .co-cupon-oferta{animation:none}
 }
