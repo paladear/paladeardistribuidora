@@ -325,6 +325,11 @@ a.sin-stock-btn{background:#1f9d55!important;display:block;text-align:center;tex
   .cdds-chip{font-size:14.5px}
   .cdds-chip b{font-size:13.5px}
 }
+
+/* Evita que dos toques rápidos sobre los controles de compra activen el
+   zoom del navegador. El gesto de zoom general sigue disponible fuera de ellos. */
+.pcard,.qty-row,.qty-btn,.add-btn,.mini-qty-btn,.mix-add-btn,.granola-add-btn,
+.product-detail-buy,.cart-item-controls{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
 button{cursor:pointer;border:none;font-family:inherit}
 img{max-width:100%}
