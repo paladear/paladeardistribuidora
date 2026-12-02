@@ -269,14 +269,23 @@ body.pal-christmas.may-home-view{background:#f4efe6}
 /* el link de "otro código" pasa a segundo plano */
 .pal-christmas .co-cupon-toggle{margin-top:9px;font-size:12.5px;opacity:.75}
 .pal-christmas .co-cupon-toggle.hidden{display:none}
-/* Aire alrededor del cupon: el bloque venia con 10px arriba y abajo, y la
-   tarjeta quedaba pegada al resumen de arriba y al campo de abajo. */
-.pal-christmas .co-cupon{padding:16px!important}
-.pal-christmas .co-cupon-oferta{padding:15px 15px}
-/* Va sobre el form directo, no con "+": entre la tarjeta y el campo queda el
-   boton "¿Tenés otro código?" oculto, asi que no son hermanos adyacentes y la
-   separacion no se aplicaba. */
-.pal-christmas .co-cupon-form{margin-top:14px}
+/* Todo el bloque del cupon va sobre el azul: el titulo, el campo y el boton
+   quedan dentro de la misma tarjeta. El codigo NO se muestra aca —vive en el
+   banner y en el popup—: la gracia es que el cliente lo escriba. */
+.pal-christmas .co-cupon{padding:16px!important;background:var(--card)}
+.pal-christmas .co-cupon-oferta{display:block;padding:16px 16px 15px;
+  border-radius:14px 14px 0 0;box-shadow:none}
+.pal-christmas .co-cupon-oferta .co-cupon-tag{display:none}
+.pal-christmas .co-cupon-oferta-txt b{font-size:15px}
+.pal-christmas .co-cupon-oferta-txt small{color:#b9d3e8}
+/* el campo comparte la tarjeta azul, pegado abajo */
+.pal-christmas .co-cupon-form{margin-top:0;padding:0 16px 16px;
+  background:linear-gradient(135deg,#0d3a63,#14538c);
+  border-radius:0 0 14px 14px}
+.pal-christmas .co-cupon-form input{background:#fff;border-color:rgba(255,255,255,.9)}
+.pal-christmas .co-cupon-form button{background:linear-gradient(180deg,#ffe3a6,#eec070);
+  color:#0d2c47;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.pal-christmas .co-cupon-msg{margin:10px 16px 0}
 .pal-christmas .co-cupon-msg{margin-top:10px}
 @media(prefers-reduced-motion:reduce){
   .pal-christmas .co-cupon-oferta{animation:none}
