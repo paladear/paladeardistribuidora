@@ -969,6 +969,14 @@ a.sin-stock-btn{background:#1f9d55!important;display:block;text-align:center;tex
     /* Empuja el contenido debajo del header sticky */
     padding-top:calc(var(--header-h, 80px) + 56px + 12px);
   }
+  /* El overlay se lleva al body al abrirse: estas reglas quedan como red de
+     seguridad para que nunca herede el scroll o el stacking del catálogo. */
+  body.may-search-portal #maySearchResults.active{
+    position:fixed!important;inset:68px 0 0!important;margin:0!important;
+    width:100vw!important;max-width:none!important;z-index:10050!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    padding:14px 12px calc(92px + env(safe-area-inset-bottom))!important;
+  }
 }
 
 /* ── BOTÓN VOLVER ARRIBA ── */
@@ -6874,6 +6882,7 @@ function _closeMaySearchNow() {
   searchTermMay = '';
   clearTimeout(_searchTimerMay);
   if (sr) { sr.classList.remove('active'); sr.classList.add('hidden'); sr.innerHTML = ''; }
+  document.body.classList.remove('may-search-portal');
   document.body.style.overflow = '';
   const saved = _searchMayPreScrollY;
   _searchMayOverlayOpen = false;
@@ -6950,6 +6959,14 @@ function _doSearchMay(val) {
   if (isMobile && !_searchMayOverlayOpen) {
     _searchMayPreScrollY = window.scrollY || window.pageYOffset || 0;
     _searchMayOverlayOpen = true;
+    /* #maySearchResults vivía dentro de #mayoristaSection. En algunos Safari,
+       ese árbol conserva un containing block propio y position:fixed termina
+       arrancando debajo de las cards que quedaron visibles. Portal al body para
+       que el overlay sea realmente de viewport y no participe del catálogo. */
+    if (sr && sr.parentNode !== document.body) {
+      document.body.appendChild(sr);
+      document.body.classList.add('may-search-portal');
+    }
     history.pushState({view:'searchMay',scrollY:_searchMayPreScrollY}, '');
   }
   // La marca cuenta casi tanto como el nombre: una vez que sale del nombre y vive en
