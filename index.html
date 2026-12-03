@@ -7509,7 +7509,10 @@ window.coCuponQuitar=coCuponQuitar;
 /* Se llama al abrir el checkout. La caja solo aparece en mayorista: si este
    codigo se copia a la minorista, el cupon no se activa por accidente. */
 function _coCuponReset(){
-  var esMay=(_coVenta==='mayorista');
+  /* El cupon es la promo de las fiestas (FIESTAS5) y su caja se ve con el estilo
+     navideno: sin la clase pal-christmas no se muestra ni se puede cargar. Al
+     volver a prender la Navidad (clase en el body) vuelve sola. */
+  var esMay=(_coVenta==='mayorista') && document.body.classList.contains('pal-christmas');
   var caja=document.getElementById('coCupon');
   if(caja) caja.hidden=!esMay;
   if(!esMay){ _coCupon=null; return; }
