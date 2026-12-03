@@ -28,7 +28,7 @@
 // primero: por eso se publicaba y se seguía viendo lo de antes.
 const BASE = new URL('./', self.location).pathname;
 const CACHE_PREFIX = 'paladear-distri-';
-const CACHE_VERSION = CACHE_PREFIX + BASE.replace(/\//g, '') + '-v18';
+const CACHE_VERSION = CACHE_PREFIX + BASE.replace(/\//g, '') + '-v19';
 
 const SHELL_FILES = [
   BASE + 'android-chrome-may-p-192.png',

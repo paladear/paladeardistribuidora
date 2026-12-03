@@ -5,7 +5,7 @@
       "codigo": "FIESTAS5",
       "porcentaje": 5,
       "hasta": "2026-12-31",
-      "activo": true
+      "activo": false
     }
   ]
 }
