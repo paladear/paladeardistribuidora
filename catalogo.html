@@ -391,6 +391,23 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 .b-consultar{display:inline-block;background:#1f9d55;color:#fff;border-radius:8px;padding:6px 10px;
   font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .b-consultar:hover{background:#17844b}
+
+/* Paridad visual con la lista minorista: misma cabecera, onda, chips y mini-header. */
+body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
+.top{position:relative;overflow:visible;background:radial-gradient(ellipse at 18% -25%,rgba(255,255,255,.48),transparent 45%),linear-gradient(118deg,#d2e0e7 0%,#bfd1da 48%,#b7cad4 100%);border:0;box-shadow:none;isolation:isolate}
+.top:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.2;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+.catalog-header-wave{position:absolute;z-index:0;left:0;right:0;bottom:-1px;height:58px;pointer-events:none}.catalog-header-wave svg{display:block;width:100%;height:100%}
+.top-in{position:relative;z-index:2;max-width:1440px;height:auto;min-height:154px;padding:13px 30px 55px;display:grid;grid-template-columns:118px minmax(420px,830px) 118px;grid-template-rows:58px 55px;justify-content:space-between;align-content:start;gap:7px 28px}
+.top-logo-link{position:absolute;left:clamp(25px,4.7vw,72px);top:34px;z-index:3;display:block;width:110px;height:110px;overflow:hidden;border:2px solid rgba(255,255,255,.92);border-radius:50%;background:#456b89;box-shadow:0 8px 20px rgba(17,44,66,.28);line-height:0}
+.top-logo-link .logo{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border-radius:0;background:transparent;object-fit:cover;transform:scale(1.55)}
+.fila-busq{display:contents}.busq-wrap{grid-column:2;grid-row:1;align-self:center}.busq-wrap input{height:56px;border:1.5px solid rgba(255,255,255,.96);border-radius:30px;padding:0 54px 0 52px;background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(239,247,250,.68));box-shadow:0 8px 22px rgba(23,63,97,.10),inset 0 1px 0 #fff;font-size:17px;color:#274f70}
+.catalog-nav{grid-column:2;grid-row:2;display:flex;align-items:flex-start;justify-content:center;gap:13px;padding-top:4px}.catalog-nav a{height:48px;padding:0 25px;border:1.5px solid rgba(255,255,255,.98);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(237,245,248,.58));color:var(--azul-dark);font:800 15px/1 'Montserrat',sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px;box-shadow:0 7px 17px rgba(23,63,97,.09),inset 0 1px 0 #fff;white-space:nowrap}.catalog-nav a.active{background:#fff}.catalog-nav img{width:24px;height:24px;object-fit:contain}.list-short{display:none}
+.top-actions{display:flex;align-items:center;gap:9px;justify-content:flex-end;grid-column:3;grid-row:1}.btn-cat,.btn-print{width:54px;height:54px;padding:0;border:1.5px solid rgba(255,255,255,.96);border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,247,250,.68));color:var(--azul-dark);box-shadow:0 7px 17px rgba(23,63,97,.13),inset 0 1px 0 #fff;cursor:pointer}.btn-cat .btn-cat-label{display:none}.btn-print{font-size:0}.btn-print svg{width:21px;height:21px}.ham i{background:var(--azul);height:2px}
+.btn-volver,.top-t{display:none}.fila-busq>.btn-cat{display:flex;grid-column:3;grid-row:1;justify-self:start}.top-in>.btn-print{grid-column:3;grid-row:1;justify-self:end}
+.catalog-mini{position:fixed;z-index:69;top:10px;left:50%;width:min(760px,calc(100% - 24px));height:58px;padding:6px 7px 6px 10px;display:flex;align-items:center;gap:9px;border:1.5px solid rgba(255,255,255,.96);border-radius:31px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(226,238,244,.88));box-shadow:0 12px 30px rgba(23,63,97,.19),inset 0 1px 0 #fff;backdrop-filter:blur(16px);transform:translate(-50%,-92px);opacity:0;pointer-events:none;transition:transform .28s ease,opacity .22s ease}.catalog-mini.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.catalog-mini-home{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:50%;background:#fff}.catalog-mini-home img{width:31px;height:31px;border-radius:50%;object-fit:contain}.catalog-mini-search{position:relative;flex:1;min-width:0}.catalog-mini-search input{width:100%;height:44px;padding:0 42px;border:1px solid #d9e6ed;border-radius:23px;background:#fff;color:var(--azul-dark);font:600 14px/1 'Montserrat',sans-serif;outline:none}.catalog-mini-cat,.catalog-mini-print{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #d8e6ed;border-radius:50%;background:#fff;color:var(--azul-dark);cursor:pointer}.catalog-mini-cat{background:var(--azul-dark)}.catalog-mini-cat .ham i{background:#fff}.catalog-mini-print svg{width:20px;height:20px}
+.wrap{max-width:1310px;padding:12px 28px 32px}.catalog-intro{margin:0 0 24px}.catalog-intro h1{font-size:clamp(34px,4vw,54px);line-height:1.02;letter-spacing:-2px;color:var(--azul-dark);font-weight:900}.catalog-intro p{margin-top:8px;font-size:18px;font-weight:600;color:#607b90}.catalog-intro:after{content:'';display:block;width:92px;height:5px;margin-top:18px;border-radius:9px;background:#79a8c6}.ayuda{display:none!important}.cat-chips{display:flex;align-items:center;gap:9px;margin:0 0 20px;overflow-x:auto;padding:2px 1px 7px}.cat-chip{height:38px;padding:0 16px;border:1px solid #cbdce6;border-radius:20px;background:#fff;color:var(--azul-dark);font:700 12px/1 'Montserrat',sans-serif;white-space:nowrap;cursor:pointer}.cat-chip.main{display:flex;align-items:center;gap:8px;background:#edf5f9;font-weight:800}.cat-chip.main svg{width:17px;height:17px}.rubro-h{min-height:58px;padding:13px 20px;border-radius:18px 18px 0 0;background:#d5e8f3;color:var(--azul-dark);font-size:23px;letter-spacing:-.5px;text-transform:none}.tabla{border:1px solid #d4e1e8;border-top:none;border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(23,63,97,.06)}.hdr,.fila{padding:9px 16px;gap:13px}.fila{min-height:70px;background:#fff}.fila:nth-child(even){background:#fcfdfd}.prod-cell{display:flex;align-items:center;gap:13px;min-width:0}.prod-thumb{width:50px;height:50px;flex:0 0 50px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #e2e8eb;padding:3px}
+@media(max-width:760px){body{padding-bottom:94px}.catalog-header-wave{height:28px}.top-in{min-height:142px;padding:8px 10px 28px;grid-template-columns:60px minmax(0,1fr) 86px;grid-template-rows:50px 44px;gap:6px 8px}.top-logo-link{left:10px;top:24px;width:82px;height:82px}.busq-wrap{grid-column:2;grid-row:1}.busq-wrap input{height:42px;font-size:14px;padding-left:40px}.top-actions{grid-column:3;grid-row:1}.btn-cat,.btn-print{width:40px;height:40px}.fila-busq>.btn-cat{justify-self:start}.top-in>.btn-print{justify-self:end}.catalog-nav{grid-column:1/4;grid-row:2;gap:4px}.catalog-nav a{height:37px;min-width:118px;padding:0 16px;font-size:11px;gap:6px;justify-content:center}.catalog-nav img{width:17px;height:17px}.catalog-mini{top:7px;width:calc(100% - 14px);height:54px;padding:5px 6px;gap:6px}.catalog-mini-home{width:40px;height:40px;flex-basis:40px}.catalog-mini-home img{width:29px;height:29px}.catalog-mini-search input{height:40px;font-size:13px}.catalog-mini-cat,.catalog-mini-print{width:40px;height:40px;flex-basis:40px}.list-long{display:none}.list-short{display:inline}.wrap{padding:12px 9px 18px}.catalog-intro{padding:0 7px;margin-bottom:20px}.catalog-intro h1{font-size:34px;letter-spacing:-1.5px}.catalog-intro p{font-size:15px}.catalog-intro:after{width:66px;height:4px;margin-top:13px}.descb-banner{padding:14px;display:block}.cat-chips{gap:7px;margin-bottom:14px;padding-bottom:5px}.cat-chip{height:35px;padding:0 13px;font-size:10.5px}.rubro-h{min-height:48px;padding:10px 12px;font-size:18px;border-radius:14px 14px 0 0}.tabla{border-radius:0 0 14px 14px}.hdr,.fila{gap:4px;padding:7px 6px}.fila{min-height:64px}.prod-cell{gap:6px}.prod-thumb{width:38px;height:38px;flex-basis:38px;border-radius:9px;padding:2px}.nom{font-size:10.8px;line-height:1.18}.pr{font-size:10.8px;padding:4px 1px}}
+@media print{.catalog-intro,.catalog-nav,.catalog-mini,.cat-chips,.prod-thumb{display:none!important}.prod-cell{display:block}}
 </style>
 </head>
 <body>
@@ -406,6 +423,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
     <a class="top-logo-link" href="index.html" aria-label="Volver a Paladear Distribuidora"><img class="logo" src="logo-mayorista-hd.webp" alt="Paladear Distribuidora"></a>
     <div class="top-t">Lista Mayorista<small>Paladear Distribuidora</small></div>
     <button class="btn-print" onclick="window.print()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg> Imprimir</button>
+    <nav class="catalog-nav" aria-label="Navegación principal"><a href="index.html#home"><img src="may-icon-home-filled.png" alt="">Home</a><a class="active" href="catalogo.html" aria-current="page"><img src="may-icon-price-list-filled.svg" alt=""><span class="list-long">Lista de precios</span><span class="list-short">Lista</span></a></nav>
   </div>
   <div class="fila-busq">
     <button class="btn-cat" onclick="abrirCats()"><span class="ham"><i></i><i></i><i></i></span>Categorías</button>
@@ -417,7 +435,14 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
       <div class="sug" id="sug"></div>
     </div>
   </div>
+  <div class="catalog-header-wave" aria-hidden="true"><svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path fill="#f7f3ec" d="M0 29C138-8 276 14 429 25c196 14 313 40 505 21 177-18 317-11 506-34v60H0Z"/></svg></div>
 </header>
+<div class="catalog-mini" id="catalogMini" aria-label="Navegación rápida">
+  <a class="catalog-mini-home" href="index.html#home" aria-label="Volver a Home"><img src="logo-mayorista-hd.webp" alt=""></a>
+  <div class="catalog-mini-search"><input id="qSticky" type="search" placeholder="Buscar productos…" autocomplete="off" aria-label="Buscar productos" oninput="buscarSticky(this.value)" onkeydown="teclaSticky(event)"><button class="q-x" id="qxSticky" onclick="limpiarSticky()" aria-label="Borrar lo escrito">×</button></div>
+  <button class="catalog-mini-print" onclick="window.print()" aria-label="Imprimir o guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v8H6z"/></svg></button>
+  <button class="catalog-mini-cat" onclick="abrirCats()" aria-label="Abrir categorías"><span class="ham"><i></i><i></i><i></i></span></button>
+</div>
 
 <div class="cat-ov" id="catOv" onclick="cerrarCats()"></div>
 <aside class="cat-panel" id="catPanel">
@@ -426,6 +451,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 </aside>
 
 <main class="wrap">
+  <div class="catalog-intro"><h1>Lista mayorista</h1><p>Elegí productos por bulto y armá tu pedido.</p></div>
   <div class="ayuda"><img src="may-icon-box-outline.png" alt="" aria-hidden="true"><span>La venta es <b>únicamente por bulto cerrado</b>. Escribí <b>cuántos bultos</b> querés de cada producto en el casillero de la derecha — abajo del nombre dice cuánto trae cada bulto.</span></div>
   <div class="descb-wrap">
     <div class="descb-banner" id="descBanner">
@@ -441,6 +467,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
       <div class="descb-bulto">Los precios expresados en este catálogo <b>NO INCLUYEN IVA</b>.</div>
     </div>
   </div>
+  <div class="cat-chips" id="catChips" aria-label="Accesos rápidos a categorías"></div>
   <div class="volver" id="volver"><span class="txt" id="volverTxt"></span><button onclick="limpiar()">← Ver toda la lista</button></div>
   <div id="lista"><div class="cargando">Cargando la lista de precios…</div></div>
 </main>
@@ -507,7 +534,7 @@ function _parseCSV(t){
   return f;
 }
 
-let PRODS=[], CATS=[], pedido={}, filtro='';
+let PRODS=[], CATS=[], pedido={}, filtro='', FOTOS={};
 
 async function cargar(){
   try{
@@ -517,6 +544,7 @@ async function cargar(){
     ]);
     /* Las fichas del panel: nombre lindo, bulto cerrado y si está apagado. */
     const INFO={}, OCULTOS={}, RUBROS_APAGADOS={};
+    FOTOS=(panel&&panel.fotos)||{};
     const fichas=(panel&&panel.fichas)||{};
     ((panel&&panel.rubrosOcultos)||[]).forEach(r=>{ RUBROS_APAGADOS[String(r).trim().toUpperCase()]=true; });
     Object.keys(fichas).forEach((idFicha)=>{
@@ -554,13 +582,16 @@ async function cargar(){
       const inf=INFO[artId]||INFO[_norm(nombre)]||{};
       const bulto=inf.bulto||1;
       const bultoUnidad=inf.bultoUnidad||'unidad';
+      const foto=artId&&FOTOS[artId]
+        ? `fotos/${artId}.${FOTOS[artId].ext||'webp'}?v=${FOTOS[artId].v||1}`
+        : '';
       tmp.push({
         id:artId||_norm(nombre), cat:cat.id, nombre:_tc(inf.nombre||nombre),
         pu, bulto, bultoUnidad,
         pb:pu*bulto,                              // precio del bulto cerrado (se redondea recién al mostrar,
                                                   // igual que la web: si no, con varios bultos se acumula diferencia)
         sinStock:!pu,
-        bultoLabel:bultoTexto(bulto,bultoUnidad)
+        bultoLabel:bultoTexto(bulto,bultoUnidad), foto
       });
     });
     PRODS=tmp;
@@ -591,6 +622,7 @@ function render(){
   document.getElementById('catList').innerHTML=CATS.map(c=>
     `<button class="cat-b" onclick="irA('${c.id}')">${c.n}<span>${PRODS.filter(p=>p.cat===c.id).length}</span></button>`
   ).join('');
+  document.getElementById('catChips').innerHTML=`<button class="cat-chip main" onclick="abrirCats()" aria-label="Desplegar categorías"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Categorías <span aria-hidden="true">⌄</span></button>`;
   // Aviso de búsqueda activa
   const vb=document.getElementById('volver');
   vb.classList.toggle('on',!!filtro);
@@ -611,7 +643,7 @@ function render(){
       const tiene=!!(it&&it.cant);
       if(p.sinStock){
         html+=`<div class="fila sin-stock" id="f_${p.id}">
-          <div class="nom">${p.nombre}<small class="bulto">Bulto: ${p.bultoLabel}</small></div>
+          <div class="prod-cell">${p.foto?`<img class="prod-thumb" src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}<div class="nom">${p.nombre}<small class="bulto">Bulto: ${p.bultoLabel}</small></div></div>
           <div class="pr menor sinst">Sin stock</div>
           <div class="pr mayor sinst">—</div>
           <div class="cant"><a class="b-consultar" target="_blank" rel="noopener"
@@ -621,7 +653,7 @@ function render(){
         return;
       }
       html+=`<div class="fila${tiene?' tiene':''}" id="f_${p.id}">
-        <div class="nom">${p.nombre}<small class="bulto">Bulto: ${p.bultoLabel}</small></div>
+        <div class="prod-cell">${p.foto?`<img class="prod-thumb" src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}<div class="nom">${p.nombre}<small class="bulto">Bulto: ${p.bultoLabel}</small></div></div>
         <div class="pr menor">$${fmt(p.pu)}</div>
         <div class="pr mayor">$${fmt(p.pb)}</div>
         <div class="cant">
@@ -844,8 +876,21 @@ let tBusq=null;
 function alEscribir(v){
   clearTimeout(tBusq);
   document.getElementById('qx').classList.toggle('on',!!(v||'').trim());
+  document.getElementById('qSticky').value=v||'';
+  document.getElementById('qxSticky').classList.toggle('on',!!(v||'').trim());
   sugerencias(v);
   tBusq=setTimeout(()=>{ filtro=(v||'').trim(); render(); },260);
+}
+function buscarSticky(v){
+  clearTimeout(tBusq);
+  document.getElementById('q').value=v||'';
+  document.getElementById('qx').classList.toggle('on',!!(v||'').trim());
+  document.getElementById('qxSticky').classList.toggle('on',!!(v||'').trim());
+  document.getElementById('sug').classList.remove('on');
+  tBusq=setTimeout(()=>{ filtro=(v||'').trim(); render(); },180);
+}
+function teclaSticky(e){
+  if(e.key==='Enter'){e.preventDefault();clearTimeout(tBusq);filtro=document.getElementById('qSticky').value.trim();render();}
 }
 function sugerencias(v){
   const caja=document.getElementById('sug');
@@ -913,12 +958,24 @@ function teclaBuscador(e){
 function ocultarSugPronto(){ setTimeout(()=>document.getElementById('sug').classList.remove('on'),160); }
 function limpiar(){
   document.getElementById('q').value='';
+  document.getElementById('qSticky').value='';
   filtro='';
   document.getElementById('sug').classList.remove('on');
   document.getElementById('qx').classList.remove('on');
+  document.getElementById('qxSticky').classList.remove('on');
   render();
   window.scrollTo({top:0,behavior:'smooth'});
 }
+function limpiarSticky(){
+  clearTimeout(tBusq);document.getElementById('q').value='';document.getElementById('qSticky').value='';
+  document.getElementById('sug').classList.remove('on');document.getElementById('qx').classList.remove('on');document.getElementById('qxSticky').classList.remove('on');filtro='';render();document.getElementById('qSticky').focus();
+}
+function actualizarMiniCatalogo(){
+  const top=document.getElementById('top');
+  document.getElementById('catalogMini').classList.toggle('on',window.scrollY>(top.offsetHeight+80));
+}
+window.addEventListener('scroll',actualizarMiniCatalogo,{passive:true});
+actualizarMiniCatalogo();
 
 var _RETIRO = {
   minorista: {   // en la distribuidora el retiro es en el depósito de Guaymallén
