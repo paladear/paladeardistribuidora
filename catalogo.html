@@ -397,7 +397,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 .top{position:relative;overflow:visible;background:radial-gradient(ellipse at 18% -25%,rgba(255,255,255,.48),transparent 45%),linear-gradient(118deg,#d2e0e7 0%,#bfd1da 48%,#b7cad4 100%);border:0;box-shadow:none;isolation:isolate}
 .top:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.2;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
-.catalog-header-wave{position:absolute;z-index:0;left:0;right:0;bottom:-1px;height:52px;overflow:hidden;pointer-events:none}.catalog-header-wave svg{display:block;width:100%;height:100%}
+.catalog-header-wave{position:absolute;z-index:0;left:0;right:0;bottom:-1px;height:58px;overflow:hidden;pointer-events:none}.catalog-header-wave svg{display:block;width:100%;height:100%}
 .top-in{position:relative;z-index:2;max-width:1440px;height:auto;min-height:154px;padding:13px 30px 55px;display:grid;grid-template-columns:118px minmax(420px,830px) 118px;grid-template-rows:58px 55px;justify-content:space-between;align-content:start;gap:7px 28px}
 .top-logo-link{position:absolute;left:clamp(25px,4.7vw,72px);top:34px;z-index:3;display:block;width:110px;height:110px;overflow:hidden;border:2px solid rgba(255,255,255,.92);border-radius:50%;background:#456b89;box-shadow:0 8px 20px rgba(17,44,66,.28);line-height:0}
 .top-logo-link .logo{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border-radius:0;background:transparent;object-fit:cover;transform:scale(1.55)}
@@ -414,7 +414,8 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 .catalog-mini-home img{width:40px;height:40px}
 @media(max-width:760px){.catalog-mini-home{width:46px;height:46px;flex-basis:46px}.catalog-mini-home img{width:35px;height:35px}}
 @media(max-width:760px){
-  .top-in{grid-template-columns:84px minmax(0,1fr) 46px;gap:6px 8px}
+  .top-in{min-height:160px;padding-top:16px;padding-bottom:38px;grid-template-columns:84px minmax(0,1fr) 46px;gap:6px 8px}
+  .top-logo-link{top:30px}
   .top-actions{gap:0}
   .top-actions>.btn-print{display:none!important}
   .catalog-nav{gap:8px}
@@ -441,7 +442,7 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
     <button class="btn-print" onclick="window.print()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg> Imprimir</button>
     <div class="fila-busq">
     <div class="busq-wrap">
-      <input id="q" type="search" placeholder="Buscar un producto…" autocomplete="off"
+      <input id="q" type="search" placeholder="Buscar productos…" autocomplete="off"
              oninput="alEscribir(this.value)" onfocus="alEscribir(this.value)" onblur="ocultarSugPronto()"
              onkeydown="teclaBuscador(event)">
       <button class="q-x" id="qx" onclick="limpiar()" aria-label="Borrar lo escrito">×</button>
