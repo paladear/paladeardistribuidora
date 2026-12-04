@@ -426,12 +426,12 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
   .catalog-mini-home img{width:32px;height:32px}
   .catalog-mini-print{display:none}
 }
-/* Ajuste de alineación del encabezado: buscador y hamburguesa bajan juntos. */
+/* Ajuste de alineación del encabezado: buscador y hamburguesa quedan a la misma altura. */
 .top-in{row-gap:14px}
-.busq-wrap,.top-actions{transform:translateY(7px)}
+.busq-wrap,.top-actions{align-self:center;position:relative;top:7px;transform:none}
 @media(max-width:760px){
   .top-in{row-gap:14px}
-  .busq-wrap,.top-actions{transform:translateY(6px)}
+  .busq-wrap,.top-actions{top:6px}
 }
 </style>
 </head>
