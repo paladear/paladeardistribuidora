@@ -414,7 +414,8 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 .catalog-mini-home img{width:40px;height:40px}
 @media(max-width:760px){.catalog-mini-home{width:46px;height:46px;flex-basis:46px}.catalog-mini-home img{width:35px;height:35px}}
 @media(max-width:760px){
-  .top-in{min-height:160px;padding-top:16px;padding-bottom:38px;grid-template-columns:84px minmax(0,1fr) 46px;gap:6px 8px}
+  .catalog-header-wave{height:46px}
+  .top-in{min-height:182px;padding-top:16px;padding-bottom:48px;grid-template-columns:84px minmax(0,1fr) 46px;gap:6px 8px}
   .top-logo-link{top:30px}
   .top-actions{gap:0}
   .top-actions>.btn-print{display:none!important}
@@ -442,7 +443,7 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
     <button class="btn-print" onclick="window.print()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg> Imprimir</button>
     <div class="fila-busq">
     <div class="busq-wrap">
-      <input id="q" type="search" placeholder="Buscar productos…" autocomplete="off"
+      <input id="q" type="search" placeholder="Buscar…" autocomplete="off"
              oninput="alEscribir(this.value)" onfocus="alEscribir(this.value)" onblur="ocultarSugPronto()"
              onkeydown="teclaBuscador(event)">
       <button class="q-x" id="qx" onclick="limpiar()" aria-label="Borrar lo escrito">×</button>
