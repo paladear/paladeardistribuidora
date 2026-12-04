@@ -356,7 +356,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 .ayuda img{width:21px;height:21px;object-fit:contain}
 .ayuda b{color:#123f63}
 .descb-banner{border:1px solid #c5dce9;background:#dcebf5;box-shadow:0 10px 28px rgba(35,72,98,.09)}
-.descb-name,.descb-go,.descb-note b,.descb-bulto b,.descb-cnt{color:#17486c}
+.descb-name,.descb-go,.descb-note,.descb-note b,.descb-bulto,.descb-bulto b,.descb-cnt{color:#17486c}
 .descb-go,.descb-bulto{border-color:#bdd5e4;background:rgba(255,255,255,.72);color:#46677d}
 .descb-fill{background:#456b89}
 .descb-track{background:#c8dce8}
@@ -365,6 +365,7 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 .descb-note{margin-bottom:10px}
 .descb-mlabel,.descb-track,.descb-reward{display:none!important}
 .descb-bulto{margin-top:0}
+.aviso-may{background:#edf5f9!important;border-color:#bdd5e4!important;color:#17486c!important}
 .rubro-h{background:#456b89}
 .tabla{border-color:#d5e2ea;box-shadow:0 5px 16px rgba(31,65,89,.055)}
 .cat-h{background:#456b89}
@@ -396,18 +397,22 @@ body{--catalog-safe-start:calc(clamp(25px,4.7vw,72px) + 110px + 64px);background
 body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 .top{position:relative;overflow:visible;background:radial-gradient(ellipse at 18% -25%,rgba(255,255,255,.48),transparent 45%),linear-gradient(118deg,#d2e0e7 0%,#bfd1da 48%,#b7cad4 100%);border:0;box-shadow:none;isolation:isolate}
 .top:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.2;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
-.catalog-header-wave{position:absolute;z-index:0;left:0;right:0;bottom:-1px;height:58px;pointer-events:none}.catalog-header-wave svg{display:block;width:100%;height:100%}
+.catalog-header-wave{position:absolute;z-index:0;left:0;right:0;bottom:-1px;height:52px;overflow:hidden;pointer-events:none}.catalog-header-wave svg{display:block;width:100%;height:100%}
 .top-in{position:relative;z-index:2;max-width:1440px;height:auto;min-height:154px;padding:13px 30px 55px;display:grid;grid-template-columns:118px minmax(420px,830px) 118px;grid-template-rows:58px 55px;justify-content:space-between;align-content:start;gap:7px 28px}
 .top-logo-link{position:absolute;left:clamp(25px,4.7vw,72px);top:34px;z-index:3;display:block;width:110px;height:110px;overflow:hidden;border:2px solid rgba(255,255,255,.92);border-radius:50%;background:#456b89;box-shadow:0 8px 20px rgba(17,44,66,.28);line-height:0}
 .top-logo-link .logo{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border-radius:0;background:transparent;object-fit:cover;transform:scale(1.55)}
 .fila-busq{display:contents}.busq-wrap{grid-column:2;grid-row:1;align-self:center}.busq-wrap input{height:56px;border:1.5px solid rgba(255,255,255,.96);border-radius:30px;padding:0 54px 0 52px;background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(239,247,250,.68));box-shadow:0 8px 22px rgba(23,63,97,.10),inset 0 1px 0 #fff;font-size:17px;color:#274f70}
 .catalog-nav{grid-column:2;grid-row:2;display:flex;align-items:flex-start;justify-content:center;gap:13px;padding-top:4px}.catalog-nav a{height:48px;padding:0 25px;border:1.5px solid rgba(255,255,255,.98);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(237,245,248,.58));color:var(--azul-dark);font:800 15px/1 'Montserrat',sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px;box-shadow:0 7px 17px rgba(23,63,97,.09),inset 0 1px 0 #fff;white-space:nowrap}.catalog-nav a.active{background:#fff}.catalog-nav img{width:24px;height:24px;object-fit:contain}.list-short{display:none}
 .top-actions{display:flex;align-items:center;gap:9px;justify-content:flex-end;grid-column:3;grid-row:1}.btn-cat,.btn-print{width:54px;height:54px;padding:0;border:1.5px solid rgba(255,255,255,.96);border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,247,250,.68));color:var(--azul-dark);box-shadow:0 7px 17px rgba(23,63,97,.13),inset 0 1px 0 #fff;cursor:pointer}.btn-cat .btn-cat-label{display:none}.btn-print{font-size:0}.btn-print svg{width:21px;height:21px}.ham i{background:var(--azul);height:2px}
-.btn-volver,.top-t{display:none}.fila-busq>.btn-cat{display:flex;grid-column:3;grid-row:1;justify-self:start}.top-in>.btn-print{grid-column:3;grid-row:1;justify-self:end}
+.btn-volver,.top-t{display:none}.top-in>.btn-print{display:none!important}.fila-busq>.btn-cat{display:flex;grid-column:3;grid-row:1;justify-self:start}.top-in>.top-actions>.btn-print{display:flex!important;grid-column:auto;grid-row:auto;justify-self:auto}
 .catalog-mini{position:fixed;z-index:69;top:10px;left:50%;width:min(760px,calc(100% - 24px));height:58px;padding:6px 7px 6px 10px;display:flex;align-items:center;gap:9px;border:1.5px solid rgba(255,255,255,.96);border-radius:31px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(226,238,244,.88));box-shadow:0 12px 30px rgba(23,63,97,.19),inset 0 1px 0 #fff;backdrop-filter:blur(16px);transform:translate(-50%,-92px);opacity:0;pointer-events:none;transition:transform .28s ease,opacity .22s ease}.catalog-mini.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.catalog-mini-home{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:50%;background:#fff}.catalog-mini-home img{width:31px;height:31px;border-radius:50%;object-fit:contain}.catalog-mini-search{position:relative;flex:1;min-width:0}.catalog-mini-search input{width:100%;height:44px;padding:0 42px;border:1px solid #d9e6ed;border-radius:23px;background:#fff;color:var(--azul-dark);font:600 14px/1 'Montserrat',sans-serif;outline:none}.catalog-mini-cat,.catalog-mini-print{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #d8e6ed;border-radius:50%;background:#fff;color:var(--azul-dark);cursor:pointer}.catalog-mini-cat{background:var(--azul-dark)}.catalog-mini-cat .ham i{background:#fff}.catalog-mini-print svg{width:20px;height:20px}
 .wrap{max-width:1310px;padding:12px 28px 32px}.catalog-intro{margin:0 0 24px}.catalog-intro h1{font-size:clamp(34px,4vw,54px);line-height:1.02;letter-spacing:-2px;color:var(--azul-dark);font-weight:900}.catalog-intro p{margin-top:8px;font-size:18px;font-weight:600;color:#607b90}.catalog-intro:after{content:'';display:block;width:92px;height:5px;margin-top:18px;border-radius:9px;background:#79a8c6}.ayuda{display:none!important}.cat-chips{display:flex;align-items:center;gap:9px;margin:0 0 20px;overflow-x:auto;padding:2px 1px 7px}.cat-chip{height:38px;padding:0 16px;border:1px solid #cbdce6;border-radius:20px;background:#fff;color:var(--azul-dark);font:700 12px/1 'Montserrat',sans-serif;white-space:nowrap;cursor:pointer}.cat-chip.main{display:flex;align-items:center;gap:8px;background:#edf5f9;font-weight:800}.cat-chip.main svg{width:17px;height:17px}.rubro-h{min-height:58px;padding:13px 20px;border-radius:18px 18px 0 0;background:#d5e8f3;color:var(--azul-dark);font-size:23px;letter-spacing:-.5px;text-transform:none}.tabla{border:1px solid #d4e1e8;border-top:none;border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(23,63,97,.06)}.hdr,.fila{padding:9px 16px;gap:13px}.fila{min-height:70px;background:#fff}.fila:nth-child(even){background:#fcfdfd}.prod-cell{display:flex;align-items:center;gap:13px;min-width:0}.prod-thumb{width:50px;height:50px;flex:0 0 50px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #e2e8eb;padding:3px}
 @media(max-width:760px){body{padding-bottom:94px}.catalog-header-wave{height:28px}.top-in{min-height:142px;padding:8px 10px 28px;grid-template-columns:60px minmax(0,1fr) 86px;grid-template-rows:50px 44px;gap:6px 8px}.top-logo-link{left:10px;top:24px;width:82px;height:82px}.busq-wrap{grid-column:2;grid-row:1}.busq-wrap input{height:42px;font-size:14px;padding-left:40px}.top-actions{grid-column:3;grid-row:1}.btn-cat,.btn-print{width:40px;height:40px}.fila-busq>.btn-cat{justify-self:start}.top-in>.btn-print{justify-self:end}.catalog-nav{grid-column:1/4;grid-row:2;gap:4px}.catalog-nav a{height:37px;min-width:118px;padding:0 16px;font-size:11px;gap:6px;justify-content:center}.catalog-nav img{width:17px;height:17px}.catalog-mini{top:7px;width:calc(100% - 14px);height:54px;padding:5px 6px;gap:6px}.catalog-mini-home{width:40px;height:40px;flex-basis:40px}.catalog-mini-home img{width:29px;height:29px}.catalog-mini-search input{height:40px;font-size:13px}.catalog-mini-cat,.catalog-mini-print{width:40px;height:40px;flex-basis:40px}.list-long{display:none}.list-short{display:inline}.wrap{padding:12px 9px 18px}.catalog-intro{padding:0 7px;margin-bottom:20px}.catalog-intro h1{font-size:34px;letter-spacing:-1.5px}.catalog-intro p{font-size:15px}.catalog-intro:after{width:66px;height:4px;margin-top:13px}.descb-banner{padding:14px;display:block}.cat-chips{gap:7px;margin-bottom:14px;padding-bottom:5px}.cat-chip{height:35px;padding:0 13px;font-size:10.5px}.rubro-h{min-height:48px;padding:10px 12px;font-size:18px;border-radius:14px 14px 0 0}.tabla{border-radius:0 0 14px 14px}.hdr,.fila{gap:4px;padding:7px 6px}.fila{min-height:64px}.prod-cell{gap:6px}.prod-thumb{width:38px;height:38px;flex-basis:38px;border-radius:9px;padding:2px}.nom{font-size:10.8px;line-height:1.18}.pr{font-size:10.8px;padding:4px 1px}}
 @media print{.catalog-intro,.catalog-nav,.catalog-mini,.cat-chips,.prod-thumb{display:none!important}.prod-cell{display:block}}
+/* Ajuste final: el mini-header debe seguir siendo reconocible al volver desde el scroll. */
+.catalog-mini-home{width:52px;height:52px;flex-basis:52px}
+.catalog-mini-home img{width:40px;height:40px}
+@media(max-width:760px){.catalog-mini-home{width:46px;height:46px;flex-basis:46px}.catalog-mini-home img{width:35px;height:35px}}
 </style>
 </head>
 <body>
@@ -423,22 +428,24 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
     <a class="top-logo-link" href="index.html" aria-label="Volver a Paladear Distribuidora"><img class="logo" src="logo-mayorista-hd.webp" alt="Paladear Distribuidora"></a>
     <div class="top-t">Lista Mayorista<small>Paladear Distribuidora</small></div>
     <button class="btn-print" onclick="window.print()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg> Imprimir</button>
-    <nav class="catalog-nav" aria-label="Navegación principal"><a href="index.html#home"><img src="may-icon-home-filled.png" alt="">Home</a><a class="active" href="catalogo.html" aria-current="page"><img src="may-icon-price-list-filled.svg" alt=""><span class="list-long">Lista de precios</span><span class="list-short">Lista</span></a></nav>
-  </div>
-  <div class="fila-busq">
-    <button class="btn-cat" onclick="abrirCats()"><span class="ham"><i></i><i></i><i></i></span>Categorías</button>
+    <div class="fila-busq">
     <div class="busq-wrap">
       <input id="q" type="search" placeholder="Buscar un producto…" autocomplete="off"
              oninput="alEscribir(this.value)" onfocus="alEscribir(this.value)" onblur="ocultarSugPronto()"
              onkeydown="teclaBuscador(event)">
       <button class="q-x" id="qx" onclick="limpiar()" aria-label="Borrar lo escrito">×</button>
       <div class="sug" id="sug"></div>
+    <nav class="catalog-nav" aria-label="Navegación principal"><a href="index.html#home"><img src="may-icon-home-filled.png" alt="">Home</a><a class="active" href="catalogo.html" aria-current="page"><img src="may-icon-price-list-filled.svg" alt=""><span class="list-long">Lista de precios</span><span class="list-short">Lista</span></a></nav>
+    </div>
+    <div class="top-actions">
+      <button class="btn-cat" onclick="abrirCats()" aria-label="Abrir categorías"><span class="ham"><i></i><i></i><i></i></span></button>
+      <button class="btn-print" onclick="window.print()" aria-label="Imprimir lista"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4h-2"/></svg></button>
     </div>
   </div>
   <div class="catalog-header-wave" aria-hidden="true"><svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path fill="#f7f3ec" d="M0 29C138-8 276 14 429 25c196 14 313 40 505 21 177-18 317-11 506-34v60H0Z"/></svg></div>
 </header>
 <div class="catalog-mini" id="catalogMini" aria-label="Navegación rápida">
-  <a class="catalog-mini-home" href="index.html#home" aria-label="Volver a Home"><img src="logo-mayorista-hd.webp" alt=""></a>
+  <a class="catalog-mini-home" href="#top" aria-label="Volver al inicio de la lista"><img src="logo-mayorista-hd.webp" alt=""></a>
   <div class="catalog-mini-search"><input id="qSticky" type="search" placeholder="Buscar productos…" autocomplete="off" aria-label="Buscar productos" oninput="buscarSticky(this.value)" onkeydown="teclaSticky(event)"><button class="q-x" id="qxSticky" onclick="limpiarSticky()" aria-label="Borrar lo escrito">×</button></div>
   <button class="catalog-mini-print" onclick="window.print()" aria-label="Imprimir o guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2"/><path d="M6 14h12v8H6z"/></svg></button>
   <button class="catalog-mini-cat" onclick="abrirCats()" aria-label="Abrir categorías"><span class="ham"><i></i><i></i><i></i></span></button>
