@@ -184,28 +184,44 @@ body.pal-christmas.may-home-view{background:#f4efe6}
   border:1px solid rgba(211,168,71,.82);background:#073c7c;
   box-shadow:0 15px 34px rgba(35,83,119,.23),0 3px 10px rgba(35,83,119,.13),
     0 0 30px rgba(109,157,188,.16)}
-/* El fundido azul->crema que iba detras del banner se saco: el azul del banner
-   (#043d7e, saturado y oscuro) contra el azul grisaceo del fundido (#7b96b2,
-   apagado y claro) eran dos azules de familias distintas y se peleaban. Ahora
-   el banner se apoya sobre el crema de la pagina y lleva un marco del mismo
-   crema, tipo passepartout de cuadro: el contraste pasa a ser claro/oscuro,
-   que lee limpio.
-   El marco va con `border` y NO con `padding`: el chip del codigo esta
-   posicionado en % sobre .mcod, y los % de un absolute se miden sobre el
-   padding box — con padding el codigo se habria desalineado de la imagen.
-   Tambien se fue el margin negativo con el que el banner se montaba sobre el
-   hero: sin el fundido hay que dejar un respiro de crema entre los dos. */
-.mcod-ban-home{overflow:visible}
+/* El azul con el que cierra el hero se PROLONGA hacia abajo y recien despues
+   se difumina hasta el crema de «Como comprar». El banner queda apoyado sobre
+   la parte que todavia es azul: por eso el degradado se sostiene hasta el 62%
+   —que es donde termina de cruzarlo— y abre al crema en el tramo de abajo.
+   Antes el fundido abria al crema enseguida y el banner quedaba sobre un azul
+   grisaceo apagado que se peleaba con su propio azul (#043d7e, saturado).
+   El azul de arranque (#7b96b2) es el promedio real de la ultima franja de las
+   dos fotos del hero (mobile #7f99b1, desktop #7292ae): si cambia la foto hay
+   que volver a medirlo o la union se nota.
+   Las paradas estan interpoladas en Lab, no en sRGB: el camino directo de este
+   azul al crema pasa por un gris sucio. */
+.mcod-ban-home{overflow:visible;isolation:isolate}
+.mcod-ban-home::before{
+  content:"";position:absolute;z-index:-1;left:50%;width:100vw;
+  transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,
+    #7b96b2 0%,
+    #819ab5 38%,
+    #90a5bb 62%,
+    #a9b7c6 74%,
+    #c4cad1 84%,
+    #dcdddc 92%,
+    #f4efe6 100%)
+}
 .mcod-ban-home>img{border-radius:inherit}
-body.pal-christmas .mcod-ban{border:10px solid #f4efe6!important}
+/* Sin marco crema: cortaba justo la continuidad que se busca. Queda el filo
+   dorado finito y una sombra azulada que apoya el banner sobre el fondo. */
+body.pal-christmas .mcod-ban{border:1px solid rgba(211,168,71,.82)!important}
 @media(max-width:760px){
   .mcod-ban{width:calc(100% - 32px);margin:16px 16px 24px;border-radius:16px;
-    box-shadow:0 10px 26px rgba(16,48,74,.17)}
+    box-shadow:0 12px 26px rgba(10,38,66,.26)}
+  /* arranca donde termina el hero (el margen de arriba) y deja cola para abrir */
+  .mcod-ban-home::before{top:-16px;height:calc(100% + 212px)}
 }
 @media(min-width:761px){
   .mcod-ban{width:min(1120px,calc(100% - 80px));margin:26px auto 38px;
-    border-radius:22px;box-shadow:0 14px 34px rgba(16,48,74,.18)}
-  body.pal-christmas .mcod-ban{border-width:12px!important}
+    border-radius:22px;box-shadow:0 16px 36px rgba(10,38,66,.26)}
+  .mcod-ban-home::before{top:-26px;height:calc(100% + 300px)}
 }
 
 /* ── POPUP ──────────────────────────────────────────────────────────── */
