@@ -323,3 +323,21 @@ body.pal-christmas.may-products-view .mcod-ban-home{margin-top:14px!important}
 @media(min-width:761px){
   body.pal-christmas.may-products-view .mcod-ban-home{margin-top:78px!important}
 }
+
+/* ── LA LINEA CLARA DONDE TERMINA LA FOTO ────────────────────────────
+   La foto del hero va con `object-fit:contain`, asi que su ultimo pixel se
+   mezcla con el fondo del hero —que era #dceefa, celeste casi blanco— y
+   quedaba una linea clara de 1px justo en el empalme, cortando el fundido.
+   Dos arreglos, los dos sin efecto visual salvo la linea:
+   1) `cover` en vez de `contain`: no hay mezcla con el fondo. El encuadre NO
+      cambia porque la foto y la caja tienen la MISMA proporcion exacta (2.000
+      en escritorio, 0.586 en mobile) — verificado: 0 px de recorte.
+   2) El fondo del hero pasa al azul del pie de su foto, como red de seguridad
+      por si en algun ancho quedara una fraccion de pixel sin cubrir.
+   Especificidad: le tiene que ganar a
+   `.may-redesign .may-home-hero-image .may-home-hero-bg{object-fit:contain!important}`. */
+body.pal-christmas.may-redesign .may-home-hero-image .may-home-hero-bg{object-fit:cover!important}
+body.pal-christmas.may-redesign .may-home-hero.may-home-hero-image{background:#7292ae!important}
+@media(max-width:760px){
+  body.pal-christmas.may-redesign .may-home-hero.may-home-hero-image{background:#7f99b1!important}
+}
