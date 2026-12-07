@@ -10,6 +10,16 @@ html.pal-first-paint body>*{visibility:hidden!important}
 html.pal-first-paint body>#loadingOverlay{visibility:visible!important}
 </style>
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<!-- El hero es lo primero que se ve: va antes que nada y con prioridad alta.
+     Se precargan las dos variantes por separado con su media, asi el celular no
+     baja la de escritorio ni al reves. -->
+<link rel="preload" as="image" href="seasonal/christmas/may-hero-navidad-mobile-v2.webp" media="(max-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="seasonal/christmas/may-hero-navidad-desktop-v2.webp" media="(min-width:761px)" fetchpriority="high">
+<!-- El banner del codigo lo inserta el JS DESPUES de bajar cupones.json, asi que
+     su imagen recien empezaba a bajar al final de toda esa cadena y tardaba en
+     aparecer. Precargandola, para cuando el JS la inserta ya esta lista. -->
+<link rel="preload" as="image" href="seasonal/christmas/may-banner-codigo.webp">
+<link rel="preload" as="fetch" href="cupones.json" crossorigin>
 <link rel="preload" as="image" href="cat-home-aceites.webp" fetchpriority="high">
 <link rel="preload" as="image" href="cat-home-aceitunas.webp" fetchpriority="high">
 <link rel="preload" as="image" href="cat-home-reposteria.webp" fetchpriority="high">
@@ -1763,7 +1773,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=23">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=24">
 <!-- Temporada navideña: va escrita DIRECTO en el HTML —el CSS de arriba, la
      clase pal-christmas del body, las fotos y los textos de diciembre—, asi la
      pagina se pinta navideña desde el primer frame.
@@ -1952,7 +1962,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 <section class="may-home-hero may-home-hero-image" id="mayHomeHero" aria-label="Venta mayorista Paladear: más sabores, más oportunidades">
   <picture class="may-home-hero-media">
     <source media="(max-width:760px)" srcset="seasonal/christmas/may-hero-navidad-mobile-v2.webp" data-pal-original="hero-may-mobile-v2.jpg">
-    <img class="may-home-hero-bg" src="seasonal/christmas/may-hero-navidad-desktop-v2.webp" width="1774" height="887" data-pal-original="HEROMAYORISTA1.webp" alt="Cajas de regalo de Paladear Distribuidora junto a un árbol de Navidad. Venta mayorista por bulto cerrado.">
+    <img class="may-home-hero-bg" src="seasonal/christmas/may-hero-navidad-desktop-v2.webp" width="1774" height="887" fetchpriority="high" decoding="async" data-pal-original="HEROMAYORISTA1.webp" alt="Cajas de regalo de Paladear Distribuidora junto a un árbol de Navidad. Venta mayorista por bulto cerrado.">
   </picture>
   <!-- En mobile el titulo va como texto de verdad (antes venia quemado en la
        imagen y quedaba ilegible). En desktop sigue la imagen con su texto. -->
