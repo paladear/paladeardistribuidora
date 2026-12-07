@@ -59,6 +59,15 @@ body.pal-christmas .may-mobile-bottom-nav{grid-template-columns:repeat(4,minmax(
    bien, pero en Productos y las demas vistas esta a 8px y se cortaba contra el
    borde de la pantalla (arrancaba en y=-12). */
 body.pal-christmas:not(.may-home-view) .header .logo-wrap{top:24px!important}
+/* En ESCRITORIO el logo mide 146px y el gorro le sobresale 43px por arriba: con
+   el logo a 21-24px del borde, el gorro arrancaba en y=-22 (inicio) y en y=-19
+   (Productos) y se cortaba contra el borde de la pantalla. A 48px entra entero
+   en todas las vistas. En mobile el logo es mucho mas chico (68-80px) y el
+   gorro ya entraba (y=+2 / +4): por eso la regla va solo de 761 para arriba.
+   Lleva .may-redesign para ganarle al :not(.may-home-view) de arriba. */
+@media(min-width:761px){
+  body.pal-christmas.may-redesign .header .logo-wrap{top:48px!important}
+}
 
 /* ── HERO ────────────────────────────────────────────────────────────
    El texto del hero (.may-hero-mob) hasta ahora solo se mostraba en mobile:
@@ -289,3 +298,15 @@ body.pal-christmas.may-home-view{background:#f4efe6}
    igual), pero eso tambien alcanzaba al texto de ayuda y se leia
    "CÓDIGO DEL CUPÓN" a los gritos. */
 .pal-christmas .co-cupon-form input::placeholder{text-transform:none}
+
+/* ── EL BANNER EN LA VISTA PRODUCTOS ─────────────────────────────────
+   El banner se inserta una sola vez, despues del hero, y se monta sobre el con
+   un margin-top negativo (-18px en mobile, -22px en escritorio). Al pasar a
+   Productos el hero no esta, asi que ese margen lo metia debajo del header y se
+   veia cortado por arriba: arrancaba en y=50 con el header terminando en 68
+   (mobile) y en y=72 con la barra de categorias terminando en 150 (escritorio).
+   Los valores dejan ~14px de aire en mobile y ~22px en escritorio. */
+body.pal-christmas.may-products-view .mcod-ban-home{margin-top:14px!important}
+@media(min-width:761px){
+  body.pal-christmas.may-products-view .mcod-ban-home{margin-top:78px!important}
+}
