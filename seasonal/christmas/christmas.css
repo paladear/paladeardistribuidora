@@ -184,38 +184,28 @@ body.pal-christmas.may-home-view{background:#f4efe6}
   border:1px solid rgba(211,168,71,.82);background:#073c7c;
   box-shadow:0 15px 34px rgba(35,83,119,.23),0 3px 10px rgba(35,83,119,.13),
     0 0 30px rgba(109,157,188,.16)}
-/* Transicion detras del cupon del inicio: lleva el azul con el que cierra el
-   hero hasta el crema de la seccion siguiente.
-   Antes esto era la FOTO del hero repetida y desenfocada: por los costados del
-   banner asomaban las bolitas, el pino y los dorados, y la union se veia
-   sucia. Ahora son dos colores y nada mas. Las paradas intermedias estan
-   interpoladas en Lab (no en sRGB) para que el camino del azul al crema no
-   pase por un gris apagado. El azul de arranque (#7b96b2) es el promedio real
-   de la ultima franja de las dos fotos del hero: mobile #7f99b1, desktop
-   #7292ae. */
-.mcod-ban-home{overflow:visible;isolation:isolate}
-.mcod-ban-home::before{
-  content:"";position:absolute;z-index:-1;left:50%;width:100vw;
-  transform:translateX(-50%);pointer-events:none;
-  background:linear-gradient(180deg,
-    #7b96b2 0%,
-    #9daec0 28%,
-    #bac3cd 52%,
-    #d2d5d7 72%,
-    #e5e4e0 88%,
-    #f4efe6 100%)
-}
+/* El fundido azul->crema que iba detras del banner se saco: el azul del banner
+   (#043d7e, saturado y oscuro) contra el azul grisaceo del fundido (#7b96b2,
+   apagado y claro) eran dos azules de familias distintas y se peleaban. Ahora
+   el banner se apoya sobre el crema de la pagina y lleva un marco del mismo
+   crema, tipo passepartout de cuadro: el contraste pasa a ser claro/oscuro,
+   que lee limpio.
+   El marco va con `border` y NO con `padding`: el chip del codigo esta
+   posicionado en % sobre .mcod, y los % de un absolute se miden sobre el
+   padding box — con padding el codigo se habria desalineado de la imagen.
+   Tambien se fue el margin negativo con el que el banner se montaba sobre el
+   hero: sin el fundido hay que dejar un respiro de crema entre los dos. */
+.mcod-ban-home{overflow:visible}
 .mcod-ban-home>img{border-radius:inherit}
+body.pal-christmas .mcod-ban{border:10px solid #f4efe6!important}
 @media(max-width:760px){
-  .mcod-ban{width:calc(100% - 32px);margin:-18px 16px 24px;border-radius:14px}
-  .mcod-ban-home::before{top:-22px;height:calc(100% + 56px)}
+  .mcod-ban{width:calc(100% - 32px);margin:16px 16px 24px;border-radius:16px;
+    box-shadow:0 10px 26px rgba(16,48,74,.17)}
 }
 @media(min-width:761px){
-  .mcod-ban{width:min(1120px,calc(100% - 80px));margin:-22px auto 38px;
-    border-radius:18px;
-    box-shadow:0 18px 42px rgba(35,83,119,.23),0 4px 13px rgba(35,83,119,.13),
-      0 0 34px rgba(109,157,188,.16)}
-  .mcod-ban-home::before{top:-34px;height:calc(100% + 84px)}
+  .mcod-ban{width:min(1120px,calc(100% - 80px));margin:26px auto 38px;
+    border-radius:22px;box-shadow:0 14px 34px rgba(16,48,74,.18)}
+  body.pal-christmas .mcod-ban{border-width:12px!important}
 }
 
 /* ── POPUP ──────────────────────────────────────────────────────────── */
