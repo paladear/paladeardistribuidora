@@ -6088,7 +6088,10 @@ function _pidMayFijo(artId,orden){
   const n=String(artId||'').replace(/\./g,'').replace(/,.*$/,'').trim();
   return /^\d+$/.test(n)&&+n>0?100000+(+n):900000+orden;
 }
-/* Pone al dia un pedido armado con los numeros viejos y junta los repetidos. */
+/* Pone al dia un pedido guardado: numeros, repetidos y PRECIOS. El pedido vive en
+   el telefono del cliente con el precio del dia en que lo armo; dejado unas semanas
+   -o con "volver a pedir"- llegaba con precios viejos. Las cantidades no se tocan.
+   Sin precio publicado (sin stock) se deja el que tenia. */
 function _reanclarCarritoMay(){
   if(!Array.isArray(cartMay)||!cartMay.length||!PRODS_MAY||!PRODS_MAY.length)return false;
   let toco=false;const out=[];
@@ -6100,17 +6103,19 @@ function _reanclarCarritoMay(){
       // Si el bulto cambio de tamano no se mezclan: son cantidades distintas.
       const key='may_'+p[0]+(it.sabor?'-'+it.sabor:'')+(mismo?'':'-b'+it.bulto);
       if(it.key!==key||it.pid!==p[0]){it.key=key;it.pid=p[0];it.epid=_artIdDe(p);toco=true;}
+      const o=Object.keys(p[7]||{}), porBulto=o.length?p[7][o[0]][0]:0;
+      // Si el bulto cambio de tamano, se cobra el precio de hoy por su cantidad.
+      const hoy=mismo?porBulto:Math.round(porBulto/(bultoHoy||1)*(it.bulto||1));
+      if(hoy&&it.l1!==hoy){it.l1=hoy;toco=true;}
       const ya=out.find(function(x){return x.key===key;});
-      if(ya){
-        ya.c=(ya.c||0)+(it.c||0);
-        const o=Object.keys(p[7]||{}), hoy=mismo&&o.length?p[7][o[0]][0]:0;
-        if(hoy)ya.l1=hoy;
-        toco=true;return;
-      }
+      if(ya){ ya.c=(ya.c||0)+(it.c||0); toco=true; return; }
     }
     out.push(it);
   });
-  if(toco){cartMay=out;_saveCartMay();}
+  if(toco){
+    cartMay=out;_saveCartMay();
+    try{ _pintarDistBanner(); if(document.getElementById('cartPanelMay').classList.contains('open')) renderCartMay(); }catch(e){}
+  }
   return toco;
 }
 /* El pid era la POSICION en la lista de precios, no un numero propio del producto:
