@@ -3310,6 +3310,7 @@ window._cuentaCerrarPedido=_cuentaCerrarPedido;
 function _cuentaVolverAPedir(){
   var pe=_cuentaPedidoActual;if(!pe||!pe.cart||!pe.cart.length)return;
   cartMay=pe.cart.map(function(it){var o=JSON.parse(JSON.stringify(it));delete o._sub;return o;});
+  try{ _reanclarCarritoMay(); }catch(e){}
   if(typeof updateCartMayCount==='function')updateCartMayCount();
   if(typeof renderCartMay==='function')renderCartMay();
   _cuentaCerrarPedido();
@@ -5326,6 +5327,9 @@ function cargarMayorista() {
       const data = JSON.parse(raw);
       if (data.cats && data.prods && data.prods.length) {
         CATS_MAY = data.cats; PRODS_MAY = data.prods; _MAY_POR_EPID = null;
+        // La copia guardada puede ser de cuando el numero era la posicion.
+        PRODS_MAY.forEach(function(p,i){ p[0]=_pidMayFijo(_artIdDe(p),i+1); });
+        try{ _reanclarCarritoMay(); }catch(e){}
         if (data.bultoMap) MAY_BULTO_MAP = data.bultoMap;
         _mayYaRenderizado = true;
         renderMayUI();
@@ -5338,7 +5342,7 @@ function cargarMayorista() {
     function _procesarCSVMayorista(csv) {
       const filas = _parseCSV(csv);
       const prodsTemp = [];
-      let pid = 1000; // IDs mayoristas empiezan en 1000
+      let orden = 0;
       filas.forEach((cols, idx) => {
         if (idx === 0 || cols.length < 5) return;
         const rubro  = (cols[2] || '').replace(/^"|"$/g, '').trim().toUpperCase();
@@ -5370,7 +5374,7 @@ function cargarMayorista() {
         opts[_bultoLabel(bulto, inf.bultoUnidad || 'unidad')] = [precioTotal, precioTotal];
 
         prodsTemp.push([
-          pid++, cat.id, nombreFinal, rubro, 'und', false, imgUrl,
+          _pidMayFijo(artId, ++orden), cat.id, nombreFinal, rubro, 'und', false, imgUrl,
           opts, infoText, sabores, false, false,
           { bulto, bultoUnidad: inf.bultoUnidad || 'unidad', artId,
             sinStock: !precio,
@@ -5383,6 +5387,7 @@ function cargarMayorista() {
 
       PRODS_MAY = prodsTemp;
       _MAY_POR_EPID = null;
+      try{ _reanclarCarritoMay(); }catch(e){}
       const catIds = [...new Set(PRODS_MAY.map(p => p[1]))];
       CATS_MAY = Object.values(RUBRO_MAP).filter(c => catIds.includes(c.id));
       console.log('✅ Lista Mayorista: ' + PRODS_MAY.length + ' productos, ' + CATS_MAY.length + ' categorías');
@@ -6075,7 +6080,40 @@ window.volverMayInicio = volverMayInicio;
 function _envaseDeMay(p){ return (p[12] && p[12].envase) || ''; }
 /* Marca y contenido para el mensaje de WhatsApp: en el pedido llegaban varios
    renglones con el mismo nombre y no se sabía cuál era cuál. */
-/* El pid es la POSICION en la lista de precios, no un numero propio del producto:
+/* El numero de cada producto sale de su articulo, que no cambia nunca. Antes era
+   la posicion en la lista: al entrar o salir un articulo se corrian todos, y un
+   carrito guardado repetia renglones o sumaba bultos al producto de al lado.
+   El 100000 evita que se confunda con un numero viejo, que iba de 1000 para arriba. */
+function _pidMayFijo(artId,orden){
+  const n=String(artId||'').replace(/\./g,'').replace(/,.*$/,'').trim();
+  return /^\d+$/.test(n)&&+n>0?100000+(+n):900000+orden;
+}
+/* Pone al dia un pedido armado con los numeros viejos y junta los repetidos. */
+function _reanclarCarritoMay(){
+  if(!Array.isArray(cartMay)||!cartMay.length||!PRODS_MAY||!PRODS_MAY.length)return false;
+  let toco=false;const out=[];
+  cartMay.forEach(function(it){
+    if(!it){toco=true;return;}
+    const p=_prodDeItemMay(it);
+    if(p){
+      const bultoHoy=p[12]?p[12].bulto:1, mismo=(it.bulto||1)===(bultoHoy||1);
+      // Si el bulto cambio de tamano no se mezclan: son cantidades distintas.
+      const key='may_'+p[0]+(it.sabor?'-'+it.sabor:'')+(mismo?'':'-b'+it.bulto);
+      if(it.key!==key||it.pid!==p[0]){it.key=key;it.pid=p[0];it.epid=_artIdDe(p);toco=true;}
+      const ya=out.find(function(x){return x.key===key;});
+      if(ya){
+        ya.c=(ya.c||0)+(it.c||0);
+        const o=Object.keys(p[7]||{}), hoy=mismo&&o.length?p[7][o[0]][0]:0;
+        if(hoy)ya.l1=hoy;
+        toco=true;return;
+      }
+    }
+    out.push(it);
+  });
+  if(toco){cartMay=out;_saveCartMay();}
+  return toco;
+}
+/* El pid era la POSICION en la lista de precios, no un numero propio del producto:
    cuando se agrega o se saca un articulo, todos los de abajo se corren un lugar y
    un pedido guardado de antes queda mostrando los datos del vecino. */
 function _artIdDe(p){
