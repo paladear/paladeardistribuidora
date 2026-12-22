@@ -7454,7 +7454,10 @@ function _coCuponMotivo(c){
   return '';
 }
 
+/* El medio de pago solo se elige en los envios. En el retiro (y antes de elegir
+   como recibirlo) puede quedar marcado uno de un pedido anterior: no cuenta. */
 function _coPagoMayoristaActual(){
+  if(_coEntrega!=='domicilio') return '';
   var r=document.querySelector('input[name="coPago"]:checked');
   return r ? r.value : '';
 }
@@ -7667,6 +7670,7 @@ function _coBack() {
   document.getElementById('coStep2Dom').classList.add('hidden');
   document.getElementById('coTitle').textContent = 'Finalizar pedido';
   document.getElementById('coBtnBack').style.display = 'none';
+  _coRenderSummary(); // el cupon depende de como se recibe el pedido
 }
 window._coBack = _coBack;
 
@@ -7704,6 +7708,7 @@ function coElegirEntrega(tipo) {
   // Efectivo disponible para minorista y mayorista
   var efWrap = document.getElementById('coRadioEfectivoWrap');
   if (efWrap) efWrap.style.display = '';
+  _coRenderSummary(); // el cupon depende de como se recibe el pedido
 }
 window.coElegirEntrega = coElegirEntrega;
 
@@ -7829,13 +7834,8 @@ function coEnviar() {
     deliveryMsg += '\n🕐 Horario preferido: ' + (horario || 'Sin preferencia');
     deliveryMsg += '\n📍 ' + _retM.dirLarga;
     if (_retM.mapa) deliveryMsg += '\n🗺️ ' + _retM.mapa;
-    var pagoElR = document.querySelector('input[name="coPago"]:checked');
-    if (pagoElR) {
-      var pagoTxtR = pagoElR.value === 'efectivo' ? 'Efectivo'
-        : pagoElR.value === 'transferencia' ? 'Transferencia bancaria'
-        : 'Tarjeta de débito/crédito';
-      deliveryMsg += '\n💳 Pago: ' + pagoTxtR;
-    }
+    /* Sin linea de pago: en el retiro no se elige, y el marcado podia ser de un
+       pedido anterior. */
   } else {
     nombre = (document.getElementById('coNombreDom').value || '').trim();
     if (!nombre) { _coMarkRequired('coNombreDom'); return; }
