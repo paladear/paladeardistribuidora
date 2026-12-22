@@ -1007,6 +1007,8 @@ a.sin-stock-btn{background:#1f9d55!important;display:block;text-align:center;tex
   }
   /* El overlay se lleva al body al abrirse: estas reglas quedan como red de
      seguridad para que nunca herede el scroll o el stacking del catálogo. */
+  /* Los resultados ya van cambiando con cada letra y tapaban las sugerencias: quedaba una tirita asomando. */
+  body:has(#maySearchResults.active) .search-suggestions{display:none!important}
   body.may-search-portal #maySearchResults.active{
     position:fixed!important;inset:68px 0 0!important;margin:0!important;
     width:100vw!important;max-width:none!important;z-index:10050!important;
@@ -2430,6 +2432,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
   <div id="chat-msgs"></div>
 </div>
 
+<script src="buscador.js?v=1"></script>
 <script>
 (function(){
 const RUBRO_MAP={'FRUTOS SECOS':{id:'frutos',n:'Frutos Secos',ic:'🥜'},'DESHIDRATADOS':{id:'deshidratados',n:'Deshidratados',ic:'🍇'},'SEMILLAS':{id:'semillas',n:'Semillas',ic:'🌻'},'ESPECIAS':{id:'especias',n:'Especias',ic:'🌿'},'INFUSIONES Y HIERBAS':{id:'infusiones',n:'Infusiones y Hierbas',ic:'🍵'},'CEREALES':{id:'cereales',n:'Cereales',ic:'🥣'},'GRANOS Y LEGUMBRES':{id:'granos',n:'Granos y Legumbres',ic:'🫘'},'HARINAS':{id:'harinas',n:'Harinas',ic:'🌾'},'PRODUCTOS SIN TACC':{id:'sintacc',n:'Sin TACC',ic:'🌱'},'DULCES, MIEL Y CHOCOLATES':{id:'dulces',n:'Dulces, Miel y Chocolates',ic:'🍯'},'AZUCAR, CACAO Y REPOSTERIA':{id:'reposteria',n:'Azúcar, Cacao y Repostería',ic:'🍫'},'MANTECAS Y PASTAS':{id:'mantecas',n:'Mantecas y Pastas',ic:'🧈'},'ACEITES Y VINAGRES':{id:'aceites',n:'Aceites y Vinagres',ic:'🫙'},'ACEITUNAS':{id:'aceitunas',n:'Aceitunas',ic:'🫒'},'ENCURTIDOS':{id:'encurtidos',n:'Encurtidos',ic:'🥒'},'TOMATE TRITURADO':{id:'tomate',n:'Tomate',ic:'🍅'},'SNACK':{id:'snack',n:'Snacks',ic:'🍿'},'SUPLEMENTOS':{id:'suplementos',n:'Suplementos',ic:'💊'},'LINEA GOURMET':{id:'gourmet',n:'Línea Gourmet',ic:'⭐'},'BEBIDAS':{id:'bebidas',n:'Bebidas',ic:'🥤'},'VINOS':{id:'vinos',n:'Vinos y Licores',ic:'🍷'},'PRODUCTOS DE FRIO':{id:'frio',n:'Productos de Frío',ic:'❄️'},'PRODUCTOS CONGELADOS':{id:'congelados',n:'Congelados',ic:'🧊'},'PALADEAR HOME':{id:'home',n:'Paladear Home',ic:'🏠'}};
@@ -2599,38 +2602,21 @@ function _tc(s){
     return out;
   });
 }
-const _STOPWORDS=new Set(['DE','DEL','LA','EL','LOS','LAS','UN','UNA','Y','O','CON','EN','X','POR']);
-function _fuzzyMatch(q,t){const qn=_norm(q).split(' ').filter(w=>w.length>1&&!_STOPWORDS.has(w));const tn=_norm(t);if(!qn.length)return false;return qn.some(w=>tn.includes(w))}
-function _levenshtein(a,b){
-  const m=a.length,n=b.length;
-  const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i?j?0:i:j));
-  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
-    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
-  return dp[m][n];
+/* La búsqueda vive en buscador.js, el mismo de la minorista; acá se le dice dónde está cada dato. */
+function _buscar(texto,lista){
+  const may=lista===PRODS_MAY;
+  return palBuscar(lista,texto,function(p){
+    const c=(may?CATS_MAY:CATS).find(function(x){return x.id===p[1];}),d=p[12]||{},s=d.sellos||{};
+    return {nombre:p[2],marca:d.marca,envase:d.envase,rubro:c?c.n:'',sellos:Object.keys(s).filter(function(k){return s[k];})};
+  });
 }
-function _wordScore(qw,tw){
-  // coincidencia exacta de subcadena
-  if(tw.includes(qw))return qw.length>=3?12:8;
-  // si la palabra es muy corta no hacer fuzzy
-  if(qw.length<3)return 0;
-  // buscar si algún substring del texto de misma longitud es cercano
-  const maxDist=qw.length<=4?1:qw.length<=7?2:3;
-  for(let i=0;i<=tw.length-qw.length+maxDist;i++){
-    const sub=tw.substr(i,qw.length);
-    if(_levenshtein(qw,sub)<=maxDist)return 6-maxDist;
-  }
-  return 0;
+/* Mientras alguien escribe en el buscador nada puede moverle la página: ni volver a
+   donde estaba, ni un cartel, ni la lista que termina de cargar. */
+function _buscando(){
+  const i=document.getElementById('compactSearchInput');
+  return !!i&&(document.activeElement===i||!!i.value.trim());
 }
-function _matchScore(q,t){
-  const qn=_norm(q).split(' ').filter(w=>w.length>1&&!_STOPWORDS.has(w));
-  const tn=_norm(t);
-  if(!qn.length)return 0;
-  let score=0;
-  qn.forEach(w=>{score+=_wordScore(w,tn);});
-  const allMatch=qn.every(w=>_wordScore(w,tn)>0);
-  if(allMatch&&qn.length>1)score+=15;
-  return score;
-}
+window._buscando=_buscando;
 function _imgZoomGoBack(){if(history.state&&history.state.modal==='imgZoom')history.back();else{const z=document.getElementById('imgZoom');if(z)z.remove();}}
 // El botón × del zoom usa un onclick inline y necesita acceso desde el scope global.
 window._imgZoomGoBack=_imgZoomGoBack;
@@ -3480,23 +3466,9 @@ function _updateSuggestions(value){
   if(term.length<2){box.classList.remove('active');box.innerHTML='';return;}
   const list=(typeof currentTab!=='undefined'&&currentTab==='mayorista'&&typeof PRODS_MAY!=='undefined')?PRODS_MAY:PRODS;
   const qn=_norm(term);
-  const scored=(list||[]).map(p=>{
-    const tn=_norm(p[2]);
-    let score=0;
-    if(tn.startsWith(qn))score=3;
-    else if(tn.split(' ').some(w=>w.startsWith(qn)))score=2;
-    else if(tn.includes(qn))score=1;
-    // Si no pegó por el nombre, se prueba por la marca. Cuando la marca sale del
-    // nombre y pasa a su propio campo, buscar "durang" tiene que seguir andando.
-    if(!score){
-      const mn=_norm((p[12]&&p[12].marca)||'');
-      if(mn && (mn.startsWith(qn)||mn.split(' ').some(w=>w.startsWith(qn))))score=2;
-      else if(mn && mn.includes(qn))score=1;
-    }
-    return{p,score};
-  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const scored=_buscar(value,list||[]).prods;
   const seen=new Set(),top=[];
-  for(const{p}of scored){
+  for(const p of scored){
     const nombre=_tc(p[2]);
     if(seen.has(nombre))continue;
     // El envase y la marca van en la sugerencia para poder distinguir dos parecidos;
@@ -3567,6 +3539,16 @@ function clearCompactSearch(ev){
 }
 window.clearCompactSearch=clearCompactSearch;
 window._updateSearchClear=_updateSearchClear;
+/* Ir a otra parte con el menú termina la búsqueda: el texto no queda escrito.
+   En el celular, con los resultados abiertos, ya lo hace mayToggleMobileSearch. */
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.hd-nav-link,.may-mobile-nav-link,.logo-wrap'))return;
+  const inp=document.getElementById('compactSearchInput');
+  if(!inp||_searchMayOverlayOpen||(!inp.value&&!searchTermMay))return;
+  _closeMaySearchNow();
+  inp.blur();
+  _updateSearchClear('');
+},true);
 function _hideSuggestionsDelayed(){
   setTimeout(()=>{const box=document.getElementById('searchSuggestions');if(box)box.classList.remove('active');},150);
 }
@@ -3632,8 +3614,7 @@ function _doSearch(val){
   if(bannersWrap&&isMobile)bannersWrap.style.display='none';
 
   // Calcular score
-  const scored=PRODS.map(p=>({p,score:_matchScore(searchTerm,p[2])*2+_matchScore(searchTerm,p[3])})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  const results=scored.map(x=>x.p);
+  const results=_buscar(val,PRODS).prods;
 
   // Calcular el top del header para el padding del overlay mobile
   if(isMobile&&srMobile){
@@ -4011,6 +3992,7 @@ function _cargarInfo(){
             // no se entiende qué producto es cuál.
             marca: f.marca || '',
             envase: f.envase || '',
+            sellos: f.sellos || {},   // para el buscador: "celíaco", "vegano"
             oferta: f.oferta || 0
           };
           mapa[id] = entrada;
@@ -4356,12 +4338,13 @@ function _restoreAppState() {
   function _restoreScroll() {
     if (state.scrollY > 0) {
       // Múltiples intentos porque el layout puede seguir reacomodándose
-      setTimeout(() => window.scrollTo(0, state.scrollY), 100);
-      setTimeout(() => window.scrollTo(0, state.scrollY), 350);
-      setTimeout(() => window.scrollTo(0, state.scrollY), 800);
+      let toco = false;   // si la persona ya empezó a usar la página, no se la mueve más
+      ['pointerdown','touchstart','wheel','keydown'].forEach(ev => window.addEventListener(ev, () => { toco = true; }, {once:true, passive:true, capture:true}));
+      [100, 350, 800].forEach(ms => setTimeout(() => { if (!toco && !_buscando()) window.scrollTo(0, state.scrollY); }, ms));
     }
   }
 
+  if (_buscando()) return;
   if (state.tab === 'mayorista') {
     // Cambiar a mayorista, esperar productos, restaurar categoría
     switchTab('mayorista');
@@ -4370,6 +4353,7 @@ function _restoreAppState() {
       intentos++;
       if (PRODS_MAY && PRODS_MAY.length) {
         clearInterval(waitMay);
+        if (_buscando()) return;
         if (state.catMay) {
           selectMayCat(state.catMay);
         }
@@ -5316,7 +5300,8 @@ function switchTab(tab) {
   var _at = document.querySelector('#mainTabs .may-tab.active');
   if (_at) _setPill(_at);
   // Quitar foco del botón para evitar el focus ring de Chrome Android (línea fina debajo de la pill)
-  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
+  // OJO: nunca al buscador. Se llega acá al escribir la primera letra desde el inicio y cerraba el teclado.
+  try { const ae = document.activeElement; if (ae && ae.blur && ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA') ae.blur(); } catch(e){}
 }
 window.switchTab = switchTab;
 // Hook: guardar estado cuando cambia el tab + resetear scroll a top
@@ -5397,7 +5382,8 @@ function cargarMayorista() {
           opts, infoText, sabores, false, false,
           { bulto, bultoUnidad: inf.bultoUnidad || 'unidad', artId,
             sinStock: !precio,
-            marca: inf.marca || '', envase: inf.envase || '' }
+            marca: inf.marca || '', envase: inf.envase || '',
+            sellos: infoBase.sellos || {} }
         ]);
 
         MAY_BULTO_MAP[artId] = { bulto, nombre: nombreFinal, sabores, imagen: imgUrl, precio };
@@ -5515,7 +5501,9 @@ function renderMayUI() {
   renderMayCatsUI();
   renderMayHomeCategories();
   renderMayHomeFeatured();
-  renderMayCarrusel();
+  // Con una búsqueda abierta no se dibuja el catálogo encima de los resultados.
+  if (!searchTermMay) renderMayCarrusel();
+  else if (!_halladosMay) _doSearchMay(searchTermMay);   // buscó antes de que llegaran los productos
 }
 
 let _mayCatalogWasMobile=window.innerWidth<768;
@@ -6994,6 +6982,7 @@ window.compartirTienda = compartirTienda;
 /* El cartel de "tienda de pruebas" se quito: la URL ya lo dice. */
 
 
+let _halladosMay = 0;
 function _doSearchMay(val) {
   searchTermMay = val.trim();
   const sr = document.getElementById('maySearchResults');
@@ -7015,16 +7004,11 @@ function _doSearchMay(val) {
     }
     history.pushState({view:'searchMay',scrollY:_searchMayPreScrollY}, '');
   }
-  // La marca cuenta casi tanto como el nombre: una vez que sale del nombre y vive en
-  // su propio campo, buscar "entrenuts" tiene que traer todo lo de Entrenuts igual.
-  const scored = PRODS_MAY.map(p => ({ p, score:
-      _matchScore(searchTermMay, p[2]) * 2
-    + _matchScore(searchTermMay, _marcaDeMay(p)) * 2
-    + _matchScore(searchTermMay, p[3]) }))
-    .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-  const results = scored.map(x => x.p);
+  const hallado = _buscar(val, PRODS_MAY);
+  const results = hallado.prods;
+  _halladosMay = results.length;
   
-  let h = `<h1 style="font-size:18px;color:var(--azul-dark);margin-bottom:12px;font-weight:700">Resultados para "${searchTermMay}"</h1>`;
+  let h = `<h1 style="font-size:18px;color:var(--azul-dark);margin-bottom:12px;font-weight:700">${hallado.exacta ? 'Resultados para' : 'Lo más parecido a'} "${searchTermMay.replace(/[<>&"]/g, '')}"</h1>`;
   if (!results.length) {
     h += '<div style="text-align:center;padding:44px 0;color:var(--muted-fg);font-size:15px">No se encontraron productos</div>';
   } else {
@@ -10802,6 +10786,7 @@ body.may-redesign.checkout-open #cart-fab-may,body.may-redesign.checkout-open #b
   function popup(codigo){
     try{ if(localStorage.getItem(CLAVE_POP))return; }catch(e){}
     if(!document.body.classList.contains('may-home-view'))return;
+    if(_buscando())return;   // ya está buscando: sale en la próxima visita
     try{ localStorage.setItem(CLAVE_POP,String(Date.now())); }catch(e){}
     var ov=document.createElement('div');
     ov.className='mcodpop'; ov.id='mcodpop';

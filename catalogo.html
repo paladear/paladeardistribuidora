@@ -523,6 +523,7 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 </div>
 
 
+<script src="buscador.js?v=1"></script>
 <script>
 const WA='5492615652251';   // WhatsApp mayorista
 const MIN_PRIMER_PEDIDO=150000;  // mínimo SOLO para el primer pedido; después se compra sin mínimo
@@ -582,7 +583,7 @@ async function cargar(){
       const bultoRaw=String(f.bulto==null?'':f.bulto).trim();
       const bulto = parseFloat(bultoRaw.replace(',','.'))||1;   // misma lectura que la web
       const e={
-        nombre,
+        nombre, marca:f.marca||'', envase:f.envase||'',
         bulto,
         // Un bulto con decimales (ej. 11,34) nunca son unidades sueltas: es peso.
         // Así, si en la ficha falta la palabra "kg", igual se muestra bien.
@@ -617,7 +618,7 @@ async function cargar(){
         pu, bulto, bultoUnidad,
         pb:pu*bulto,                              // precio del bulto cerrado (se redondea recién al mostrar,
                                                   // igual que la web: si no, con varios bultos se acumula diferencia)
-        sinStock:!pu,
+        sinStock:!pu, marca:inf.marca, envase:inf.envase,
         bultoLabel:bultoTexto(bulto,bultoUnidad), foto
       });
     });
@@ -644,6 +645,7 @@ function cantTexto(p,it){
 function render(){
   const cont=document.getElementById('lista');
   const f=_norm(filtro);
+  const hallados=f?new Set(_buscar(filtro).prods):null;
   let html='',hay=0;
   // El menú de categorías se arma con TODAS, sin importar el filtro del buscador
   document.getElementById('catList').innerHTML=CATS.map(c=>
@@ -657,7 +659,7 @@ function render(){
   document.getElementById('qx').classList.toggle('on',!!filtro);
   CATS.forEach(cat=>{
     let items=PRODS.filter(p=>p.cat===cat.id);
-    if(f) items=items.filter(p=>_norm(p.nombre).includes(f));
+    if(f) items=items.filter(p=>hallados.has(p));
     if(!items.length)return;
     hay+=items.length;
     items.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
@@ -919,6 +921,13 @@ function buscarSticky(v){
 function teclaSticky(e){
   if(e.key==='Enter'){e.preventDefault();clearTimeout(tBusq);filtro=document.getElementById('qSticky').value.trim();render();}
 }
+/* La búsqueda vive en buscador.js, el mismo de la tienda. */
+function _buscar(texto){
+  return palBuscar(PRODS,texto,p=>{
+    const c=CATS.find(x=>x.id===p.cat);
+    return {nombre:p.nombre,marca:p.marca,envase:p.envase,rubro:c?c.n:'',sellos:p.sellos};
+  });
+}
 function sugerencias(v){
   const caja=document.getElementById('sug');
   const t=(v||'').trim();
@@ -929,13 +938,9 @@ function sugerencias(v){
     if(cn.startsWith(q))s=3; else if(cn.split(' ').some(w=>w.startsWith(q)))s=2; else if(cn.includes(q))s=1;
     return {c,s};
   }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,2);
-  const prod=PRODS.map(p=>{
-    const tn=_norm(p.nombre); let s=0;
-    if(tn.startsWith(q))s=3; else if(tn.split(' ').some(w=>w.startsWith(q)))s=2; else if(tn.includes(q))s=1;
-    return {p,s};
-  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const prod=_buscar(v).prods;
   const vistos=new Set(), top=[];
-  for(const{p}of prod){ if(vistos.has(p.nombre))continue; vistos.add(p.nombre); top.push(p); if(top.length>=6)break; }
+  for(const p of prod){ if(vistos.has(p.nombre))continue; vistos.add(p.nombre); top.push(p); if(top.length>=6)break; }
   if(!rub.length&&!top.length){ caja.classList.remove('on'); caja.innerHTML=''; return; }
   caja.innerHTML =
     rub.map(x=>`<div class="sug-it rubro" data-t="r" data-v="${x.c.id}" onmousedown="elegirRubro('${x.c.id}')">${x.c.n}</div>`).join('')+
