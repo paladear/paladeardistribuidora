@@ -10735,8 +10735,12 @@ body.may-redesign.checkout-open #cart-fab-may,body.may-redesign.checkout-open #b
        dentro de #mayoristaSection y aparecian los dos. */
   }
 
+  /* Una sola vez por dispositivo: se marca apenas se muestra. */
+  var CLAVE_POP=(typeof _LS==='function')?_LS('pal_may_popup_codigo_v1'):'pal_may_popup_codigo_v1';
   function popup(codigo){
+    try{ if(localStorage.getItem(CLAVE_POP))return; }catch(e){}
     if(!document.body.classList.contains('may-home-view'))return;
+    try{ localStorage.setItem(CLAVE_POP,String(Date.now())); }catch(e){}
     var ov=document.createElement('div');
     ov.className='mcodpop'; ov.id='mcodpop';
     ov.appendChild(pieza('mcod-pop','may-popup-codigo.webp',codigo));
