@@ -461,8 +461,27 @@ body:has(#productDetailMay) #cart-fab-may,body:has(#productDetailMay) #cart-fab{
 .co-cupon-msg:empty{display:none}
 .co-cupon-msg.err{color:#c0392b}
 .co-cupon-msg.ok{color:#1e7a4b}
-.co-cupon-msg button{background:none;border:0;padding:0;margin-left:7px;font:inherit;font-size:12.5px;
-  color:var(--muted-fg);text-decoration:underline;cursor:pointer}
+.co-cupon-caja[hidden]{display:none}
+.co-cupon-form button:disabled{opacity:.65;cursor:default}
+/* Cupon ya aplicado: una sola tarjeta que reemplaza a toda la caja */
+.co-cupon-ok{display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;border:1.5px solid #b9d3e8;
+  border-radius:14px;background:#eef5fb}
+.co-cupon-ok[hidden]{display:none}
+.co-cupon-ok:focus{outline:none}
+.co-cupon-ok-ic{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:#14538c;color:#fff}
+.co-cupon-ok-ic svg{width:17px;height:17px}
+.co-cupon-ok-txt{flex:1;min-width:0;line-height:1.3;color:#0d3a63;overflow-wrap:anywhere}
+.co-cupon-ok-txt b{display:block;font-size:14.5px;font-weight:800}
+.co-cupon-ok-txt span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#14538c}
+.co-cupon-ok button{flex-shrink:0;min-height:44px;padding:0 10px;border:0;background:none;font:inherit;
+  font-size:13px;color:var(--muted-fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Con efectivo el cupon no descuenta: misma tarjeta, en crema y sin tilde */
+.co-cupon-ok.pausa{background:#fdf6e6;border-color:#e8d5a6}
+.co-cupon-ok.pausa .co-cupon-ok-ic{background:#8a6414}
+.co-cupon-ok.pausa .co-cupon-ok-txt span{color:#6b4e10}
+.co-cupon-ok .ic-pausa,.co-cupon-ok.pausa .ic-ok{display:none}
+.co-cupon-ok.pausa .ic-pausa{display:block}
 .checkout-body{padding:20px 16px;overflow-y:auto;flex:1}
 .checkout-step-lbl{font-size:15px;font-weight:600;color:var(--fg);margin:0 0 16px}
 .checkout-delivery-opts{display:flex;flex-direction:column;gap:10px}
@@ -1773,7 +1792,7 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
 }
 </style>
 
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=27">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=28">
 <!-- Temporada navideña: va escrita DIRECTO en el HTML —el CSS de arriba, la
      clase pal-christmas del body, las fotos y los textos de diciembre—, asi la
      pagina se pinta navideña desde el primer frame.
@@ -7322,6 +7341,7 @@ window.coBorrarPerfil = function() {
   });
   document.querySelectorAll('input[name="coTipo"],input[name="coPago"]').forEach(function(r){ r.checked = false; });
   var _pv = document.getElementById('coProvincia'); if (_pv) _pv.value = 'Mendoza';
+  _coRenderSummary();
   _coBuildDirOpts();
   _coNombreCompacto();
 };
@@ -7413,9 +7433,10 @@ var _coCuponesProm = null;  // la lista se baja una sola vez
 function _coCuponCargar(){
   if(!_coCuponesProm){
     _coCuponesProm = fetch('cupones.json?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){ return r.ok ? r.json() : {}; })
-      .then(function(j){ return (j && Array.isArray(j.cupones)) ? j.cupones : []; })
-      .catch(function(){ return []; });
+      .then(function(r){ if(!r.ok) throw new Error('cupones '+r.status); return r.json(); })
+      .then(function(j){ return (j && Array.isArray(j.cupones)) ? j.cupones : []; });
+    /* Si no se pudo bajar, el proximo intento vuelve a pedirla. */
+    _coCuponesProm.catch(function(){ _coCuponesProm=null; });
   }
   return _coCuponesProm;
 }
@@ -7446,17 +7467,36 @@ function _coCuponDescuento(total){
   return Math.round(total * _coCupon.porcentaje / 100);
 }
 
-function _coCuponDecir(txt, ok, conQuitar){
+function _coCuponDecir(txt, ok){
   var el=document.getElementById('coCuponMsg');
   if(!el) return;
   el.className='co-cupon-msg'+(txt?(ok?' ok':' err'):'');
   el.textContent=txt||'';
-  if(txt && conQuitar){
-    var b=document.createElement('button');
-    b.type='button'; b.textContent='Quitar';
-    b.onclick=coCuponQuitar;
-    el.appendChild(b);
-  }
+}
+
+/* Muestra la caja para cargar el codigo O la tarjeta de "aplicado", nunca las
+   dos. Se llama desde _coRenderSummary, asi el ahorro sigue siempre al total. */
+function _coCuponPintar(total){
+  var caja=document.getElementById('coCuponCaja'), ok=document.getElementById('coCuponOk');
+  if(!caja || !ok) return;
+  caja.hidden=!!_coCupon;
+  ok.hidden=!_coCupon;
+  if(!_coCupon) return;
+  var ahorro='$'+fmt(Math.round(total * _coCupon.porcentaje / 100))+' ('+_coCupon.porcentaje+'%)';
+  var pausa=_coPagoMayoristaActual()==='efectivo';
+  ok.classList.toggle('pausa',pausa);
+  var tit=pausa ? 'El cupón no se suma con efectivo' : 'Cupón '+_coCupon.codigo+' aplicado';
+  var det=pausa ? 'Con otro medio de pago ahorrás '+ahorro : 'Ahorrás '+ahorro;
+  var t=document.getElementById('coCuponOkTit'), d=document.getElementById('coCuponOkDet');
+  if(t.textContent!==tit) t.textContent=tit;
+  if(d.textContent!==det) d.textContent=det;
+}
+
+/* Mientras se verifica no se puede tocar dos veces. */
+function _coCuponOcupado(si){
+  var b=document.getElementById('coCuponBtn'), i=document.getElementById('coCuponInput');
+  if(b) b.disabled=si;
+  if(i) i.readOnly=si;
 }
 
 /* El cupon del mes se muestra SOLO en el checkout, con el codigo a la vista y
@@ -7484,7 +7524,7 @@ function _coCuponDestacar(){
       else vig.hidden=true;
     }
     caja.hidden=false;
-  });
+  }).catch(function(){ caja.hidden=true; });
 }
 var _coCuponSugerido=null;
 
@@ -7506,11 +7546,15 @@ window.coCuponAbrir=coCuponAbrir;
 
 function coCuponAplicar(){
   var i=document.getElementById('coCuponInput');
-  if(!i) return;
+  if(!i || i.readOnly) return;
   var cod=(i.value||'').trim().toUpperCase();
-  if(!cod){ _coCuponDecir('Escribí el código del cupón.',false); return; }
+  if(!cod){ _coCuponDecir('Escribí el código del cupón.',false); i.focus(); return; }
   _coCuponDecir('Verificando…',true);
-  _coCuponCargar().then(function(lista){
+  _coCuponOcupado(true);
+  /* Con internet muy lento no se queda esperando para siempre. */
+  var corte=new Promise(function(_,no){ setTimeout(function(){ no(new Error('demora')); },12000); });
+  Promise.race([_coCuponCargar(),corte]).then(function(lista){
+    _coCuponOcupado(false);
     var c=null;
     for(var k=0;k<lista.length;k++){
       if(String(lista[k].codigo||'').trim().toUpperCase()===cod){ c=lista[k]; break; }
@@ -7519,11 +7563,17 @@ function coCuponAplicar(){
     if(motivo){ _coCupon=null; _coCuponDecir(motivo,false); }
     else {
       _coCupon={codigo:cod, porcentaje:Number(c.porcentaje)};
-      var _of=document.getElementById('coCuponOferta'); if(_of) _of.hidden=true;
-      _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
+      _coCuponDecir('',true);
       try{ _track('cupon_aplicado_may'); }catch(e){}
     }
     _coRenderSummary();
+    /* El foco pasa a la tarjeta: se cierra el teclado del celular y el lector
+       de pantalla lee que quedo aplicado. */
+    if(_coCupon){ var ok=document.getElementById('coCuponOk'); if(ok) ok.focus({preventScroll:true}); }
+  }).catch(function(){
+    _coCuponesProm=null;
+    _coCuponOcupado(false);
+    _coCuponDecir('No pudimos verificar el código. Revisá tu conexión y probá de nuevo.',false);
   });
 }
 window.coCuponAplicar=coCuponAplicar;
@@ -7534,6 +7584,7 @@ function coCuponQuitar(){
   var i=document.getElementById('coCuponInput'); if(i) i.value='';
   _coCuponDecir('',true);
   _coRenderSummary();
+  var b=document.getElementById('coCuponBtn'); if(b) b.focus({preventScroll:true});
 }
 window.coCuponQuitar=coCuponQuitar;
 
@@ -7553,8 +7604,7 @@ function _coCuponReset(){
   if(_coCupon){
     if(f) f.classList.remove('hidden');
     if(t) t.classList.add('hidden');
-    if(i) i.value=_coCupon.codigo;
-    _coCuponDecir('Cupón aplicado: '+_coCupon.porcentaje+'% de descuento.',true,true);
+    _coCuponDecir('',true);
   } else {
     /* El campo queda siempre abierto: el codigo se muestra arriba pero hay que
        escribirlo o pegarlo a mano, no se aplica de un toque. */
@@ -7586,6 +7636,7 @@ function abrirCheckout(venta) {
   document.body.classList.add('checkout-open');
   document.body.style.overflow = 'hidden';
   _coAutocompletar();
+  _coRenderSummary(); // el medio de pago guardado puede ser efectivo, que no suma cupon
   _coBuildDirOpts();
   _coNombreCompacto();
   if (!history.state || history.state.view !== 'checkout') {
@@ -7639,6 +7690,7 @@ function _coRenderSummary() {
     '<span>' + count + ' producto' + (count !== 1 ? 's' : '') + '</span>' +
     '<span>Total: ' + (dto ? '<s>$' + fmt(total) + '</s>' : '') +
     '<b>$' + fmt(total - dto) + '</b></span>';
+  if (!isMin) _coCuponPintar(total);
 }
 
 function coElegirEntrega(tipo) {
@@ -8689,6 +8741,15 @@ window.addEventListener('online', function() {
     <div class="checkout-summary" id="coSummary"></div>
     <!-- Cupon de descuento (solo mayorista) -->
     <div class="co-cupon" id="coCupon" hidden>
+      <div class="co-cupon-ok" id="coCuponOk" role="group" aria-labelledby="coCuponOkTit" aria-describedby="coCuponOkDet" tabindex="-1" hidden>
+        <span class="co-cupon-ok-ic" aria-hidden="true">
+          <svg class="ic-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <svg class="ic-pausa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v7M12 17.5v.01"/></svg>
+        </span>
+        <div class="co-cupon-ok-txt" aria-live="polite"><b id="coCuponOkTit"></b><span id="coCuponOkDet"></span></div>
+        <button type="button" aria-label="Quitar cupón" onclick="coCuponQuitar()">Quitar</button>
+      </div>
+      <div class="co-cupon-caja" id="coCuponCaja">
       <div class="co-cupon-oferta" id="coCuponOferta" hidden>
         <span class="co-cupon-tag" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -8706,7 +8767,8 @@ window.addEventListener('online', function() {
       <div class="co-cupon-form" id="coCuponForm">
         <input id="coCuponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
                maxlength="24" placeholder="Código del cupón" onkeydown="if(event.key==='Enter'){event.preventDefault();coCuponAplicar();}">
-        <button type="button" onclick="coCuponAplicar()">Aplicar</button>
+        <button type="button" id="coCuponBtn" onclick="coCuponAplicar()">Aplicar</button>
+      </div>
       </div>
       <p class="co-cupon-msg" id="coCuponMsg" role="status" aria-live="polite"></p>
     </div>

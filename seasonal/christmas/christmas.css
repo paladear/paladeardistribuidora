@@ -289,14 +289,15 @@ body.pal-christmas .mcod-ban{border:1px solid rgba(211,168,71,.82)!important}
    banner y en el popup—: la gracia es que el cliente lo escriba. */
 .pal-christmas .co-cupon{padding:16px!important;background:var(--card)}
 .pal-christmas .co-cupon-oferta{display:block;padding:16px 16px 15px;
-  border-radius:14px 14px 0 0;box-shadow:none}
+  border-radius:0;background:none;box-shadow:none}
 .pal-christmas .co-cupon-oferta .co-cupon-tag{display:none}
 .pal-christmas .co-cupon-oferta-txt b{font-size:15px}
 .pal-christmas .co-cupon-oferta-txt small{color:#b9d3e8}
-/* el campo comparte la tarjeta azul, pegado abajo */
-.pal-christmas .co-cupon-form{margin-top:0;padding:0 16px 16px;
-  background:linear-gradient(135deg,#0d3a63,#14538c);
-  border-radius:0 0 14px 14px}
+/* El azul y las esquinas son de la caja entera: el titulo y el campo van
+   adentro sin fondo propio, asi nunca queda una mitad cortada. */
+.pal-christmas .co-cupon-caja{border-radius:14px;background:linear-gradient(135deg,#0d3a63,#14538c)}
+.pal-christmas .co-cupon-form{margin-top:0;padding:0 16px 16px}
+.pal-christmas .co-cupon-oferta[hidden]~.co-cupon-form{padding-top:16px}
 .pal-christmas .co-cupon-form input{background:#fff;border-color:rgba(255,255,255,.9)}
 .pal-christmas .co-cupon-form button{background:linear-gradient(180deg,#ffe3a6,#eec070);
   color:#0d2c47;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.22)}
