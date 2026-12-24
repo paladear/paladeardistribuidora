@@ -2590,6 +2590,10 @@ document.addEventListener('pointerdown',function(e){
 function calcWeight(opc,qty){let m=opc.match(/^(\d+)g$/i);if(m){let t=parseInt(m[1])*qty;return t>=1000?(t/1000)%1===0?(t/1000)+' kg':(t/1000).toFixed(1)+' kg':t+' g'}m=opc.match(/^(\d[\d,.]*)\s*kg$/i);if(m){let v=parseFloat(m[1].replace(',','.'))*qty;return v%1===0?v+' kg':v.toFixed(1)+' kg'}return opc+(qty>1?' x'+qty:'')}
 function _norm(s){return(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,' ').replace(/\s+/g,' ').trim()}
 function _precio(s){const clean=(s||'').replace(/[^0-9,.]/g,'').replace(/\./g,'').replace(',','.');const n=parseFloat(clean);return isNaN(n)?0:Math.round(n)}
+/* Lo suelto que va de a un kilo se lee como precio por kilo. Sólo para mostrar: la etiqueta
+   guardada en el pedido y la del mensaje siguen siendo "1 Kg". */
+function _esPorKiloMay(label){return label==='1 Kg';}
+function _bultoVista(label){return _esPorKiloMay(label)?'Precio por kilo':label;}
 function _bultoLabel(n,unidad){const s=String(n).replace('.',',');if(unidad==='kg')return s+' Kg';return n===1?'1 Unidad':s+' Unidades';}
 const _TC_CONNECTORS=new Set(['a','al','con','de','del','e','el','en','la','las','los','o','para','por','sin','u','un','una','y','x']);
 const _TC_SPECIAL={tacc:'TACC',iva:'IVA',kg:'kg',gr:'gr',g:'g',ml:'ml'};
@@ -5810,7 +5814,7 @@ function renderMayHomeFeatured(){
       <div class="may-feature-body">
         <span class="may-feature-cat">${_escHtml(cat?cat.n:p[3])}</span>
         <h3>${_tc(p[2])}</h3>
-        <div class="may-feature-meta">${_escHtml(options[0]||'Bulto cerrado')}</div>
+        <div class="may-feature-meta">${_escHtml(_bultoVista(options[0])||'Bulto cerrado')}</div>
         <div class="may-feature-bottom">
           <span class="may-feature-price">$${fmt(price)}</span>
           <button type="button" class="may-feature-go" onclick="mayOpenFeaturedProduct('${p[1]}',${p[0]})">Ver producto</button>
@@ -5941,7 +5945,7 @@ function _cardHTMLMay(p) {
     <div class="carousel-card-body">
       <div class="carousel-card-name">${_tc(p[2])}</div>
       <div class="carousel-card-cat">${cat ? cat.n : ''}</div>
-      <span class="bulto-badge">${MAY_CUBE_ICON}${opts[0] || 'Bulto'}</span>
+      <span class="bulto-badge">${MAY_CUBE_ICON}${_bultoVista(opts[0]) || 'Bulto'}</span>
       <div class="carousel-card-price">$${fmt(precio)}</div>
     </div>
   </div>`;
@@ -6271,7 +6275,7 @@ function renderCardMay(p, suffix) {
   if(_mayBrand && _mayBrand !== 'Varios' && _mayBrand !== 'Granel') h += `<div class="pcard-brand">${_mayBrand}</div>`;
 
   // Badge bulto
-  h += `<div style="margin:6px 0 2px"><span class="bulto-badge">${MAY_CUBE_ICON}${bultoLabel}</span></div>`;
+  h += `<div style="margin:6px 0 2px"><span class="bulto-badge">${MAY_CUBE_ICON}${_bultoVista(bultoLabel)}</span></div>`;
 
   // Selector de sabor si aplica
   if (sabores && sabores.length) {
@@ -6424,13 +6428,13 @@ function _textoPedidoMay(pid){
     const sub = it.l1 * it.c;
     total += sub;
     const k = _escKeyMay(it.key);
-    const etiqueta = (it.bultoLabel || 'Bulto') + ' · $' + fmt(it.l1) + '/bulto' + (it.sabor ? ' · ' + it.sabor : '');
+    const etiqueta = (_esPorKiloMay(it.bultoLabel) ? 'Precio por kilo: $' + fmt(it.l1) : (it.bultoLabel || 'Bulto') + ' · $' + fmt(it.l1) + '/bulto') + (it.sabor ? ' · ' + it.sabor : '');
     filas += '<div class="pdl-row"><div class="pdl-info">'
       + '<span class="pdl-opt">' + etiqueta + '</span>'
       + '<span class="pdl-sub">$' + fmt(sub) + '</span>'
       + '</div><div class="pdl-acc">'
       + '<button class="qty-btn pdl-q" onclick="_fichaMayQty(\'' + k + '\',' + pid + ',-1)" aria-label="Restar cantidad">\u2212</button>'
-      + '<span class="pdl-c">' + it.c + (it.c === 1 ? ' bulto' : ' bultos') + '</span>'
+      + '<span class="pdl-c">' + it.c + (_esPorKiloMay(it.bultoLabel) ? (it.c === 1 ? ' kilo' : ' kilos') : it.c === 1 ? ' bulto' : ' bultos') + '</span>'
       + '<button class="qty-btn pdl-q" onclick="_fichaMayQty(\'' + k + '\',' + pid + ',1)" aria-label="Sumar cantidad">+</button>'
       + '<button class="card-del-btn pdl-del" onclick="_fichaMayDelLinea(\'' + k + '\',' + pid + ')" title="Quitar este renglon" aria-label="Quitar este renglon">' + TRASH_SVG + '</button>'
       + '</div></div>';
@@ -6510,7 +6514,7 @@ function openProductDetailMay(pid){
         metaHTML +
         '<div class="product-detail-info">' + info + '</div>' +
         '<div class="product-detail-buy" id="' + eid + '">' +
-          '<div><span class="bulto-badge">' + MAY_CUBE_ICON + bultoLabel + '</span></div>' +
+          '<div><span class="bulto-badge">' + MAY_CUBE_ICON + _bultoVista(bultoLabel) + '</span></div>' +
           saboresHTML +
           ((p[12] && p[12].sinStock)
             ? '<div class="sin-stock-caja"><div class="sin-stock-tit">' + (p[12].sinBulto ? 'Precio a confirmar' : 'Sin stock por ahora') + '</div>' +
@@ -6869,7 +6873,7 @@ function renderCartMay() {
     h += `<div class="cart-item">
       <div style="flex:1">
         <div class="cart-item-name">${_tc(it.n)}</div>
-        <span class="cart-item-opt">${it.bultoLabel || 'Bulto'} × ${it.c} — $${fmt(it.l1)}/bulto</span>
+        <span class="cart-item-opt">${_esPorKiloMay(it.bultoLabel) ? it.c + (it.c === 1 ? ' kilo' : ' kilos') + ' — $' + fmt(it.l1) + ' el kilo' : (it.bultoLabel || 'Bulto') + ' × ' + it.c + ' — $' + fmt(it.l1) + '/bulto'}</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <div style="display:flex;align-items:center;gap:4px">
@@ -8027,7 +8031,8 @@ function descargarListaMayorista() {
       byCat[cat].forEach(p => {
         const opts = Object.keys(p[7]);
         const precio = opts.length ? p[7][opts[0]][0] : 0;
-        body.push([p[2], opts.join(' / '), '$' + fmt(precio)]);
+        const det = [_envaseDeMay(p), _marcaDeMay(p).toUpperCase()].filter(Boolean).join(' · ');
+        body.push([p[2] + (det ? '\n' + det : ''), opts.map(_bultoVista).join(' / '), '$' + fmt(precio)]);
       });
     });
     doc.autoTable({

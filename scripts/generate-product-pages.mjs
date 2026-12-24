@@ -145,6 +145,7 @@ function buildProducts(pricesCsv, fichas, rubrosOcultos, descsPorId){
       bulto: b.n, bultoUnidad: b.unidad,
       bultoLabel: b.ok ? bultoLabel(b.n, b.unidad) : 'a confirmar',
       sinBulto: unitario>0 && !b.ok,
+      porKilo: b.ok && b.n===1 && b.unidad==='kg',   // suelto: se lee como precio por kilo
       unitario, precio: precioBulto, sinStock: !precioBulto,
       url: BASE+'p/'+sl+'/'
     });
@@ -247,7 +248,7 @@ function paginaProducto(p, hermanos, hayFoto){
   const img = hayFoto ? BASE+'fotos/'+p.id+'.webp' : '';
   const titulo = p.nombre + (p.marca?' '+p.marca:'') + ' por mayor | Paladear Distribuidora';
   const descMeta = recorte(
-    p.desc || (p.nombre+(p.marca?' de '+p.marca:'')+'. Venta mayorista por bulto cerrado de '+p.bultoLabel+'. Precios sin IVA. Paladear Distribuidora, Mendoza.'),
+    p.desc || (p.nombre+(p.marca?' de '+p.marca:'')+'. Venta mayorista '+(p.porKilo?'con precio por kilo':'por bulto cerrado de '+p.bultoLabel)+'. Precios sin IVA. Paladear Distribuidora, Mendoza.'),
     158);
 
   const metaFila = (p.marca || p.envase)
@@ -274,6 +275,9 @@ function paginaProducto(p, hermanos, hayFoto){
   const bloquePrecio = p.sinStock
     ? `<div class="prices"><div><span class="price-label">Precio</span><div class="price-min">Consultar</div></div></div>
        <div class="pd-sinstock">${p.sinBulto?'Precio a confirmar.':'Sin stock por el momento.'} Consultanos por WhatsApp.</div>`
+    : p.porKilo
+    ? `<div class="prices"><div><span class="price-label">Precio por kilo</span><div class="price-min">$${fmt(p.precio)}</div></div></div>
+       <div class="pd-iva">Los precios no incluyen IVA. La venta es por bulto cerrado.</div>`
     : `<div class="prices"><div><span class="price-label">Precio por bulto</span><div class="price-min">$${fmt(p.precio)}</div></div>
          <div><span class="price-label">Por ${esc(p.bultoUnidad)}</span><div class="price-may">$${fmt(p.unitario)}</div></div></div>
        <div class="pd-iva">Los precios no incluyen IVA. La venta es por bulto cerrado.</div>`;
@@ -286,7 +290,7 @@ ${barra(BASE+'c/'+p.rubroSlug+'/')}
     <div class="product-detail-category">${esc(p.rubro)}</div>
     <h1 class="product-detail-title">${esc(p.nombre)}</h1>
     ${metaFila}
-    <div class="pd-bulto">Bulto cerrado: ${esc(p.bultoLabel)}</div>
+    <div class="pd-bulto">${p.porKilo?'Precio por kilo':'Bulto cerrado: '+esc(p.bultoLabel)}</div>
     ${p.desc?`<div class="product-detail-info">${esc(p.desc)}</div>`:''}
     <div class="product-detail-buy">
       ${bloquePrecio}
