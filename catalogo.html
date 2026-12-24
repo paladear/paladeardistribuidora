@@ -545,6 +545,42 @@ const INFO_MAY_CSV='https://docs.google.com/spreadsheets/d/1aANKgaQFoiAixKQvPlRp
 const RUBRO_MAP={'FRUTOS SECOS':{id:'frutos',n:'Frutos Secos'},'DESHIDRATADOS':{id:'deshidratados',n:'Deshidratados'},'SEMILLAS':{id:'semillas',n:'Semillas'},'ESPECIAS':{id:'especias',n:'Especias'},'INFUSIONES Y HIERBAS':{id:'infusiones',n:'Infusiones y Hierbas'},'CEREALES':{id:'cereales',n:'Cereales'},'GRANOS Y LEGUMBRES':{id:'granos',n:'Granos y Legumbres'},'HARINAS':{id:'harinas',n:'Harinas'},'PRODUCTOS SIN TACC':{id:'sintacc',n:'Sin TACC'},'DULCES, MIEL Y CHOCOLATES':{id:'dulces',n:'Dulces, Miel y Chocolates'},'AZUCAR, CACAO Y REPOSTERIA':{id:'reposteria',n:'Azúcar, Cacao y Repostería'},'MANTECAS Y PASTAS':{id:'mantecas',n:'Mantecas y Pastas'},'ACEITES Y VINAGRES':{id:'aceites',n:'Aceites y Vinagres'},'ACEITUNAS':{id:'aceitunas',n:'Aceitunas'},'ENCURTIDOS':{id:'encurtidos',n:'Encurtidos'},'TOMATE TRITURADO':{id:'tomate',n:'Tomate'},'SNACK':{id:'snack',n:'Snacks'},'SUPLEMENTOS':{id:'suplementos',n:'Suplementos'},'LINEA GOURMET':{id:'gourmet',n:'Línea Gourmet'},'BEBIDAS':{id:'bebidas',n:'Bebidas'},'VINOS':{id:'vinos',n:'Vinos y Licores'},'PRODUCTOS DE FRIO':{id:'frio',n:'Productos de Frío'},'PRODUCTOS CONGELADOS':{id:'congelados',n:'Congelados'},'PALADEAR HOME':{id:'home',n:'Paladear Home'}};
 
 /* Etiqueta del bulto, igual que en la web (_bultoLabel) */
+/* LEER-BULTO: cuánto trae un bulto, como venga escrito ("12 unid.", "PACK X 12 UND",
+   "caja x 6", "2,5 kilos", "docena"). El precio del cliente es precio x este número, así
+   que si no se entiende NO se supone 1: vuelve ok:false.
+   La misma función está en admin.html (paladeartienda) y en index.html, catalogo.html y
+   scripts/generate-product-pages.mjs (paladeardistribuidora): si se toca una, van las cuatro. */
+function leerBulto(texto){
+  var t = String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/["'()\[\]]/g, ' ').replace(/([a-z])\.|\.(?=\s|$)/g, '$1 ')
+    .replace(/\bc\s*\/\s*u\b|\bcada un[ao]\b/g, ' ').replace(/[:=*×]/g, ' x ').replace(/\s+/g, ' ').trim();
+  var no = { n: 1, unidad: 'unidad', ok: false, vacio: !t };
+  var si = function(n, unidad){ return n > 0 && n < 10000 ? { n: n, unidad: unidad, ok: true, vacio: false } : no; };
+  var N = '(\\d+(?:\\.\\d+)?)', KG = '(?:kg|kgs|kgr|kgrs|kilo|kilos|k)',
+      U = '(?:u|un|uni|unds?|unids?|uds?|unidad|unidades)',
+      ENV = '(?:cajas?|packs?|bolsas?|bolson|bolsones|bultos?|displays?|exhibidor|latas?|frascos?|bidon|bidones|baldes?|botellas?|paquetes?|paq|cajon|cajones|fardos?|potes?|sobres?|tarros?|sachets?|estuches?|horma|hormas)',
+      POR = '(?:x|de|con|por|trae|cerrado|cerrada)', MED = '(?:g|gr|grs|gramos?|mg|ml|cc|cm3|l|lt|lts|litros?)', m;
+  var es = function(r){ return (m = t.match(new RegExp('^' + r + '$'))); };
+  // El peso o el volumen de cada unidad no es la cantidad: se saca si queda otro número.
+  var sin = t.replace(new RegExp('(?:\\b(?:x|de)\\s*)?\\d+(?:\\.\\d+)?\\s*' + MED + '\\b', 'g'), ' ').replace(/\s+/g, ' ').trim();
+  if (sin !== t) { if (!/\d/.test(sin)) return no; t = sin; }
+  if (es('(?:(?:x|por|el|a|al|precio|granel|suelto|' + ENV + ')\\s*)*' + KG) && !new RegExp(ENV).test(t)) return si(1, 'kg');
+  if (es('(?:a )?granel|suelto')) return si(1, 'kg');
+  if (es('(?:x\\s*)?' + N + '\\s*' + KG)) return si(+m[1], 'kg');
+  if (es('(?:1\\s*)?(?:x\\s*)?unidad|(?:por|x) ' + U)) return si(1, 'unidad');
+  if (es('(?:' + ENV + '\\s*)?(?:' + POR + '\\s*)*(?:(media)|' + N + ')?\\s*docenas?'))
+    return si(m[1] ? 6 : 12 * (m[2] ? +m[2] : 1), 'unidad');
+  // "12 x 1 kg": son 12 unidades de un kilo.
+  t = t.replace(new RegExp('^(.*\\d.*?)\\s*(?:x|de)\\s*\\d+(?:\\.\\d+)?\\s*' + KG + '$'), '$1');
+  if (es('(?:1\\s*(?=' + ENV + '|x))?(?:' + ENV + '\\s*)*(?:' + POR + '\\s*)*' + N + '\\s*(?:' + U + '|' + ENV + ')?\\s*(?:x|de)?')) {
+    if (/\.\d{3}$/.test(m[1])) return no;          // "1.000": ¿mil o uno?
+    // 11,34 sin decir nada nunca son unidades sueltas: es peso.
+    if (+m[1] % 1) return new RegExp('^x?\\s*' + N + '$').test(t) ? si(+m[1], 'kg') : no;
+    return si(+m[1], 'unidad');
+  }
+  return no;
+}
+/* FIN LEER-BULTO */
 function bultoTexto(n,unidad){ const s=String(n).replace('.',','); if(unidad==='kg')return s+' Kg'; return n===1?'1 unidad':s+' unidades'; }
 
 /* Utilidades copiadas de la tienda para que los precios coincidan */
@@ -580,14 +616,9 @@ async function cargar(){
       const f=fichas[artId]||{};
       if(f.oculto===true){ OCULTOS[artId]=true; return; }   // apagado desde el panel
       const nombre=(f.nombre||'').trim();
-      const bultoRaw=String(f.bulto==null?'':f.bulto).trim();
-      const bulto = parseFloat(bultoRaw.replace(',','.'))||1;   // misma lectura que la web
       const e={
         nombre, marca:f.marca||'', envase:f.envase||'',
-        bulto,
-        // Un bulto con decimales (ej. 11,34) nunca son unidades sueltas: es peso.
-        // Así, si en la ficha falta la palabra "kg", igual se muestra bien.
-        bultoUnidad: f.bultoUnidad || ((/kg|kgr|kilo/i.test(bultoRaw) || bulto%1!==0) ? 'kg' : 'unidad')
+        bultoTxt:f.bulto
       };
       INFO[artId]=e;
       if(nombre&&_norm(nombre)!==artId)INFO[_norm(nombre)]=e;
@@ -608,8 +639,9 @@ async function cargar(){
       const cat=RUBRO_MAP[rubro]; if(!cat)return;
       catMap[cat.id]=cat;
       const inf=INFO[artId]||INFO[_norm(nombre)]||{};
-      const bulto=inf.bulto||1;
-      const bultoUnidad=inf.bultoUnidad||'unidad';
+      let leido=leerBulto(inf.bultoTxt);            // misma lectura que la web
+      if(!leido.ok)leido=leerBulto(c[6]);
+      const bulto=leido.n, bultoUnidad=leido.unidad;
       const foto=artId&&FOTOS[artId]
         ? `fotos/${artId}.${FOTOS[artId].ext||'webp'}?v=${FOTOS[artId].v||1}`
         : '';
@@ -618,8 +650,8 @@ async function cargar(){
         pu, bulto, bultoUnidad,
         pb:pu*bulto,                              // precio del bulto cerrado (se redondea recién al mostrar,
                                                   // igual que la web: si no, con varios bultos se acumula diferencia)
-        sinStock:!pu, marca:inf.marca, envase:inf.envase,
-        bultoLabel:bultoTexto(bulto,bultoUnidad), foto
+        sinStock:!pu||!leido.ok, sinBulto:!!pu&&!leido.ok, marca:inf.marca, envase:inf.envase,
+        bultoLabel:leido.ok?bultoTexto(bulto,bultoUnidad):'a confirmar', foto
       });
     });
     PRODS=tmp;
@@ -673,10 +705,10 @@ function render(){
       if(p.sinStock){
         html+=`<div class="fila sin-stock" id="f_${p.id}">
           <div class="prod-cell">${p.foto?`<img class="prod-thumb" src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}<div class="nom">${p.nombre}<small class="bulto">Bulto: ${p.bultoLabel}</small></div></div>
-          <div class="pr menor sinst">Sin stock</div>
+          <div class="pr menor sinst">${p.sinBulto?'—':'Sin stock'}</div>
           <div class="pr mayor sinst">—</div>
           <div class="cant"><a class="b-consultar" target="_blank" rel="noopener"
-             href="https://wa.me/${WA_MAYORISTA}?text=${encodeURIComponent('Hola! Vi en la lista mayorista que *'+p.nombre+'* (art. '+p.id+') está sin stock. ¿Me avisan cuándo vuelve?')}">Consultar</a></div>
+             href="https://wa.me/${WA_MAYORISTA}?text=${encodeURIComponent(p.sinBulto?'Hola! Vi en la lista mayorista *'+p.nombre+'* (art. '+p.id+'). ¿Cuántos trae el bulto y qué precio tiene?':'Hola! Vi en la lista mayorista que *'+p.nombre+'* (art. '+p.id+') está sin stock. ¿Me avisan cuándo vuelve?')}">Consultar</a></div>
           <div class="sub"></div>
         </div>`;
         return;

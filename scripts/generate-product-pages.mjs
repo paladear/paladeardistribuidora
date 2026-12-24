@@ -65,17 +65,48 @@ function recorte(t,max){
    precio publicado es precio_unitario x bulto y cualquier diferencia publica un
    precio equivocado. Dos trampas reales:
      · "11.34" es ONCE COMA TREINTA Y CUATRO kilos, no once mil trescientos
-       treinta y cuatro: hay que leerlo con parseFloat, no con el formato de
-       miles argentino.
-     · si el producto no tiene ficha en el panel, el bulto es 1. NO se usa la
-       columna "Patente" del CSV, que a veces dice otra cosa. */
-function bultoDe(fi){
-  const crudo = String((fi && fi.bulto!=null) ? fi.bulto : '').trim();
-  const n = Number.parseFloat(crudo.replace(',', '.')) || 1;
-  const unidad = (fi && fi.bultoUnidad)
-    ? String(fi.bultoUnidad).trim()
-    : ((/kg|kgr|kilo/i.test(crudo) || (n % 1 !== 0)) ? 'kg' : 'unidad');
-  return { n, unidad };
+       treinta y cuatro.
+     · manda el bulto de la ficha. Si no tiene o no se entiende, vale el de la columna
+       "Patente" de la lista; y si tampoco, no se inventa: sale sin precio. */
+/* LEER-BULTO: cuánto trae un bulto, como venga escrito ("12 unid.", "PACK X 12 UND",
+   "caja x 6", "2,5 kilos", "docena"). El precio del cliente es precio x este número, así
+   que si no se entiende NO se supone 1: vuelve ok:false.
+   La misma función está en admin.html (paladeartienda) y en index.html, catalogo.html y
+   scripts/generate-product-pages.mjs (paladeardistribuidora): si se toca una, van las cuatro. */
+function leerBulto(texto){
+  var t = String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/["'()\[\]]/g, ' ').replace(/([a-z])\.|\.(?=\s|$)/g, '$1 ')
+    .replace(/\bc\s*\/\s*u\b|\bcada un[ao]\b/g, ' ').replace(/[:=*×]/g, ' x ').replace(/\s+/g, ' ').trim();
+  var no = { n: 1, unidad: 'unidad', ok: false, vacio: !t };
+  var si = function(n, unidad){ return n > 0 && n < 10000 ? { n: n, unidad: unidad, ok: true, vacio: false } : no; };
+  var N = '(\\d+(?:\\.\\d+)?)', KG = '(?:kg|kgs|kgr|kgrs|kilo|kilos|k)',
+      U = '(?:u|un|uni|unds?|unids?|uds?|unidad|unidades)',
+      ENV = '(?:cajas?|packs?|bolsas?|bolson|bolsones|bultos?|displays?|exhibidor|latas?|frascos?|bidon|bidones|baldes?|botellas?|paquetes?|paq|cajon|cajones|fardos?|potes?|sobres?|tarros?|sachets?|estuches?|horma|hormas)',
+      POR = '(?:x|de|con|por|trae|cerrado|cerrada)', MED = '(?:g|gr|grs|gramos?|mg|ml|cc|cm3|l|lt|lts|litros?)', m;
+  var es = function(r){ return (m = t.match(new RegExp('^' + r + '$'))); };
+  // El peso o el volumen de cada unidad no es la cantidad: se saca si queda otro número.
+  var sin = t.replace(new RegExp('(?:\\b(?:x|de)\\s*)?\\d+(?:\\.\\d+)?\\s*' + MED + '\\b', 'g'), ' ').replace(/\s+/g, ' ').trim();
+  if (sin !== t) { if (!/\d/.test(sin)) return no; t = sin; }
+  if (es('(?:(?:x|por|el|a|al|precio|granel|suelto|' + ENV + ')\\s*)*' + KG) && !new RegExp(ENV).test(t)) return si(1, 'kg');
+  if (es('(?:a )?granel|suelto')) return si(1, 'kg');
+  if (es('(?:x\\s*)?' + N + '\\s*' + KG)) return si(+m[1], 'kg');
+  if (es('(?:1\\s*)?(?:x\\s*)?unidad|(?:por|x) ' + U)) return si(1, 'unidad');
+  if (es('(?:' + ENV + '\\s*)?(?:' + POR + '\\s*)*(?:(media)|' + N + ')?\\s*docenas?'))
+    return si(m[1] ? 6 : 12 * (m[2] ? +m[2] : 1), 'unidad');
+  // "12 x 1 kg": son 12 unidades de un kilo.
+  t = t.replace(new RegExp('^(.*\\d.*?)\\s*(?:x|de)\\s*\\d+(?:\\.\\d+)?\\s*' + KG + '$'), '$1');
+  if (es('(?:1\\s*(?=' + ENV + '|x))?(?:' + ENV + '\\s*)*(?:' + POR + '\\s*)*' + N + '\\s*(?:' + U + '|' + ENV + ')?\\s*(?:x|de)?')) {
+    if (/\.\d{3}$/.test(m[1])) return no;          // "1.000": ¿mil o uno?
+    // 11,34 sin decir nada nunca son unidades sueltas: es peso.
+    if (+m[1] % 1) return new RegExp('^x?\\s*' + N + '$').test(t) ? si(+m[1], 'kg') : no;
+    return si(+m[1], 'unidad');
+  }
+  return no;
+}
+/* FIN LEER-BULTO */
+function bultoDe(fi, patente){
+  const b = leerBulto(fi && fi.bulto);
+  return b.ok ? b : leerBulto(patente);
 }
 // Mismo texto que muestra la tienda: "12 Unidades", "11,34 Kg", "1 Unidad".
 function bultoLabel(n, unidad){
@@ -101,10 +132,10 @@ function buildProducts(pricesCsv, fichas, rubrosOcultos, descsPorId){
     const nombre=String(fi.nombre||nombreCsv).trim();
     const sl=slug(nombre)+'-'+slug(id);
     if(!slug(nombre)||!slug(id)) continue;
-    const b=bultoDe(fi);
+    const b=bultoDe(fi, cols[6]);
     // Precio 0 en la planilla = sin stock. El producto se publica igual, sin
     // precio: asi el cliente sabe que existe y pregunta, en vez de no verlo.
-    const precioBulto = unitario>0 ? unitario*b.n : 0;
+    const precioBulto = unitario>0 && b.ok ? unitario*b.n : 0;
     porId.set(id,{
       id, nombre, slug:sl, rubroKey,
       rubro: VALID_RUBROS.get(rubroKey), rubroSlug: slug(VALID_RUBROS.get(rubroKey)),
@@ -112,7 +143,8 @@ function buildProducts(pricesCsv, fichas, rubrosOcultos, descsPorId){
       marca: String(fi.marca||'').trim(),
       envase: String(fi.envase||'').trim(),
       bulto: b.n, bultoUnidad: b.unidad,
-      bultoLabel: bultoLabel(b.n, b.unidad),
+      bultoLabel: b.ok ? bultoLabel(b.n, b.unidad) : 'a confirmar',
+      sinBulto: unitario>0 && !b.ok,
       unitario, precio: precioBulto, sinStock: !precioBulto,
       url: BASE+'p/'+sl+'/'
     });
@@ -241,7 +273,7 @@ function paginaProducto(p, hermanos, hayFoto){
 
   const bloquePrecio = p.sinStock
     ? `<div class="prices"><div><span class="price-label">Precio</span><div class="price-min">Consultar</div></div></div>
-       <div class="pd-sinstock">Sin stock por el momento. Consultanos por WhatsApp.</div>`
+       <div class="pd-sinstock">${p.sinBulto?'Precio a confirmar.':'Sin stock por el momento.'} Consultanos por WhatsApp.</div>`
     : `<div class="prices"><div><span class="price-label">Precio por bulto</span><div class="price-min">$${fmt(p.precio)}</div></div>
          <div><span class="price-label">Por ${esc(p.bultoUnidad)}</span><div class="price-may">$${fmt(p.unitario)}</div></div></div>
        <div class="pd-iva">Los precios no incluyen IVA. La venta es por bulto cerrado.</div>`;

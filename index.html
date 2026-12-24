@@ -5363,11 +5363,15 @@ function cargarMayorista() {
 
         const inf          = infoMay[artId] || infoMay[_norm(nombre)] || {};
         if (inf.oculto) return;                         // producto apagado de a uno
-        const bulto        = inf.bulto  || 1;
+        // El bulto de la ficha; si no tiene o no se entiende, el de la lista de precios.
+        // Si tampoco, no se inventa: sale sin precio y con el botón para preguntar.
+        let leido          = leerBulto(inf.bultoTxt);
+        if (!leido.ok) leido = leerBulto(cols[6]);
+        const bulto        = leido.n;
         const sabores      = inf.sabores || null;
         const imgUrl       = (inf.imagen || _tieneFotoPropia(artId)) ? _prodImg(artId,500) : '';
         const nombreFinal  = inf.nombre  || nombre;
-        const precioTotal  = precio * bulto;
+        const precioTotal  = leido.ok ? precio * bulto : 0;
         // Texto de info: sale del panel de la tienda minorista,
         // cruzado por Artículo(ID) — así ambas páginas muestran la misma descripción.
         const artIdKey     = artId.replace(/\./g, '').replace(/,.*$/, '');
@@ -5375,13 +5379,13 @@ function cargarMayorista() {
         const infoText     = infoBase.info || '';
 
         const opts = {};
-        opts[_bultoLabel(bulto, inf.bultoUnidad || 'unidad')] = [precioTotal, precioTotal];
+        opts[leido.ok ? _bultoLabel(bulto, leido.unidad) : 'Bulto a confirmar'] = [precioTotal, precioTotal];
 
         prodsTemp.push([
           _pidMayFijo(artId, ++orden), cat.id, nombreFinal, rubro, 'und', false, imgUrl,
           opts, infoText, sabores, false, false,
-          { bulto, bultoUnidad: inf.bultoUnidad || 'unidad', artId,
-            sinStock: !precio,
+          { bulto, bultoUnidad: leido.unidad, artId,
+            sinStock: !precioTotal, sinBulto: !!precio && !leido.ok,
             marca: inf.marca || '', envase: inf.envase || '',
             sellos: infoBase.sellos || {} }
         ]);
@@ -5438,6 +5442,43 @@ function cargarMayorista() {
    entero. Se llenan al leer catalogo-panel.json. */
 let RUBROS_OCULTOS = {};
 
+/* LEER-BULTO: cuánto trae un bulto, como venga escrito ("12 unid.", "PACK X 12 UND",
+   "caja x 6", "2,5 kilos", "docena"). El precio del cliente es precio x este número, así
+   que si no se entiende NO se supone 1: vuelve ok:false.
+   La misma función está en admin.html (paladeartienda) y en index.html, catalogo.html y
+   scripts/generate-product-pages.mjs (paladeardistribuidora): si se toca una, van las cuatro. */
+function leerBulto(texto){
+  var t = String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/["'()\[\]]/g, ' ').replace(/([a-z])\.|\.(?=\s|$)/g, '$1 ')
+    .replace(/\bc\s*\/\s*u\b|\bcada un[ao]\b/g, ' ').replace(/[:=*×]/g, ' x ').replace(/\s+/g, ' ').trim();
+  var no = { n: 1, unidad: 'unidad', ok: false, vacio: !t };
+  var si = function(n, unidad){ return n > 0 && n < 10000 ? { n: n, unidad: unidad, ok: true, vacio: false } : no; };
+  var N = '(\\d+(?:\\.\\d+)?)', KG = '(?:kg|kgs|kgr|kgrs|kilo|kilos|k)',
+      U = '(?:u|un|uni|unds?|unids?|uds?|unidad|unidades)',
+      ENV = '(?:cajas?|packs?|bolsas?|bolson|bolsones|bultos?|displays?|exhibidor|latas?|frascos?|bidon|bidones|baldes?|botellas?|paquetes?|paq|cajon|cajones|fardos?|potes?|sobres?|tarros?|sachets?|estuches?|horma|hormas)',
+      POR = '(?:x|de|con|por|trae|cerrado|cerrada)', MED = '(?:g|gr|grs|gramos?|mg|ml|cc|cm3|l|lt|lts|litros?)', m;
+  var es = function(r){ return (m = t.match(new RegExp('^' + r + '$'))); };
+  // El peso o el volumen de cada unidad no es la cantidad: se saca si queda otro número.
+  var sin = t.replace(new RegExp('(?:\\b(?:x|de)\\s*)?\\d+(?:\\.\\d+)?\\s*' + MED + '\\b', 'g'), ' ').replace(/\s+/g, ' ').trim();
+  if (sin !== t) { if (!/\d/.test(sin)) return no; t = sin; }
+  if (es('(?:(?:x|por|el|a|al|precio|granel|suelto|' + ENV + ')\\s*)*' + KG) && !new RegExp(ENV).test(t)) return si(1, 'kg');
+  if (es('(?:a )?granel|suelto')) return si(1, 'kg');
+  if (es('(?:x\\s*)?' + N + '\\s*' + KG)) return si(+m[1], 'kg');
+  if (es('(?:1\\s*)?(?:x\\s*)?unidad|(?:por|x) ' + U)) return si(1, 'unidad');
+  if (es('(?:' + ENV + '\\s*)?(?:' + POR + '\\s*)*(?:(media)|' + N + ')?\\s*docenas?'))
+    return si(m[1] ? 6 : 12 * (m[2] ? +m[2] : 1), 'unidad');
+  // "12 x 1 kg": son 12 unidades de un kilo.
+  t = t.replace(new RegExp('^(.*\\d.*?)\\s*(?:x|de)\\s*\\d+(?:\\.\\d+)?\\s*' + KG + '$'), '$1');
+  if (es('(?:1\\s*(?=' + ENV + '|x))?(?:' + ENV + '\\s*)*(?:' + POR + '\\s*)*' + N + '\\s*(?:' + U + '|' + ENV + ')?\\s*(?:x|de)?')) {
+    if (/\.\d{3}$/.test(m[1])) return no;          // "1.000": ¿mil o uno?
+    // 11,34 sin decir nada nunca son unidades sueltas: es peso.
+    if (+m[1] % 1) return new RegExp('^x?\\s*' + N + '$').test(t) ? si(+m[1], 'kg') : no;
+    return si(+m[1], 'unidad');
+  }
+  return no;
+}
+/* FIN LEER-BULTO */
+
 function _cargarInfoMay() {
   return new Promise(resolve => {
     function _procesar(csv) {
@@ -5477,12 +5518,8 @@ function _cargarInfoMay() {
         const fichas = j.fichas || {}, mapa = {};
         Object.keys(fichas).forEach(artId => {
           const f = fichas[artId];
-          const bultoRaw = String(f.bulto == null ? '' : f.bulto).trim();
-          const bulto = parseFloat(bultoRaw.replace(',', '.')) || 1;
-          const bultoUnidad = f.bultoUnidad ||
-            ((/kg|kgr|kilo/i.test(bultoRaw) || (bulto % 1 !== 0)) ? 'kg' : 'unidad');
           const entry = {
-            nombre: f.nombre || '', bulto, bultoUnidad, oculto: f.oculto === true,
+            nombre: f.nombre || '', bultoTxt: f.bulto, oculto: f.oculto === true,
             marca: f.marca || '', envase: f.envase || '',
             sabores: f.sabores ? String(f.sabores).split('/').map(x => x.trim()).filter(Boolean) : null,
             imagen: f.imagen || ''
@@ -6188,7 +6225,9 @@ function _nomHTMLMay(p, nombreYaPintado){
 const WA_ICON_CHICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><path d="M12.04 2a9.84 9.84 0 0 0-8.5 14.8L2 22l5.34-1.5A9.92 9.92 0 1 0 12.04 2Zm0 17.97a8 8 0 0 1-4.08-1.12l-.29-.17-3.17.89.9-3.09-.19-.31a7.88 7.88 0 1 1 6.83 3.8Z"/></svg>';
 function _waConsulta(p){
   const art = (p[12] && p[12].artId) ? ' (art. ' + p[12].artId + ')' : '';
-  const txt = 'Hola! Vi en la web mayorista que *' + _tc(p[2]) + '*' + art +
+  const txt = p[12] && p[12].sinBulto
+    ? 'Hola! Vi en la web mayorista *' + _tc(p[2]) + '*' + art + '. ¿Cuántos trae el bulto y qué precio tiene?'
+    : 'Hola! Vi en la web mayorista que *' + _tc(p[2]) + '*' + art +
               ' está sin stock. ¿Me avisan cuándo vuelve?';
   return 'https://wa.me/5492615652251?text=' + encodeURIComponent(txt);
 }
@@ -6245,10 +6284,10 @@ function renderCardMay(p, suffix) {
   if (p[12] && p[12].sinStock) {
     // Sin precio en la lista: no se puede pedir, pero si consultar.
     h += `<div class="sin-stock-caja">
-      <div class="sin-stock-tit">Sin stock por ahora</div>
-      <div class="sin-stock-sub">Escribinos y te decimos cuándo vuelve.</div>
+      <div class="sin-stock-tit">${p[12].sinBulto ? 'Precio a confirmar' : 'Sin stock por ahora'}</div>
+      <div class="sin-stock-sub">${p[12].sinBulto ? 'Escribinos y te lo pasamos.' : 'Escribinos y te decimos cuándo vuelve.'}</div>
     </div>`;
-    h += `<a class="add-btn sin-stock-btn" href="${_waConsulta(p)}" target="_blank" rel="noopener">${WA_ICON_CHICO} Consultar disponibilidad</a>`;
+    h += `<a class="add-btn sin-stock-btn" href="${_waConsulta(p)}" target="_blank" rel="noopener">${WA_ICON_CHICO} ${p[12].sinBulto ? 'Consultar precio' : 'Consultar disponibilidad'}</a>`;
     h += `</div></div>`;
     return h;
   }
@@ -6474,10 +6513,10 @@ function openProductDetailMay(pid){
           '<div><span class="bulto-badge">' + MAY_CUBE_ICON + bultoLabel + '</span></div>' +
           saboresHTML +
           ((p[12] && p[12].sinStock)
-            ? '<div class="sin-stock-caja"><div class="sin-stock-tit">Sin stock por ahora</div>' +
-              '<div class="sin-stock-sub">Escribinos y te decimos cuándo vuelve.</div></div>' +
+            ? '<div class="sin-stock-caja"><div class="sin-stock-tit">' + (p[12].sinBulto ? 'Precio a confirmar' : 'Sin stock por ahora') + '</div>' +
+              '<div class="sin-stock-sub">' + (p[12].sinBulto ? 'Escribinos y te lo pasamos.' : 'Escribinos y te decimos cuándo vuelve.') + '</div></div>' +
               '<a class="add-btn sin-stock-btn" href="' + _waConsulta(p) + '" target="_blank" rel="noopener">' +
-              WA_ICON_CHICO + ' Consultar disponibilidad</a>'
+              WA_ICON_CHICO + (p[12].sinBulto ? ' Consultar precio</a>' : ' Consultar disponibilidad</a>')
             : '<div class="prices"><div><span class="price-label">Precio Mayorista</span>' +
             '<div class="price-min" style="color:var(--azul-dark)">$' + fmt(precio) + '</div>' + unitInfo +
           '</div></div>' +
