@@ -116,7 +116,31 @@
     var frase=qs.filter(function(q){return q.w;}).map(function(q){return q.w;}).join(' ');
     var raices=qs.map(function(q){return q.r||'';});
 
+    /* Hay rubros que se piden por su nombre y no por el del producto: "vino" son los
+       Malbec y los Syrah, que no dicen "vino" en ningún lado. Solo cuando NADIE del rubro
+       se llama como lo escrito, y con la primera palabra del rubro: con "aceite", "miel" o
+       "vinagre" manda el nombre, para no traer de más. */
+    var plural=function(w){return w.replace(/(?:ES|S)$/,'');};
+    qs.forEach(function(q){
+      if(!q.w||q.w.length<4)return;
+      var con={};
+      items.forEach(function(it){
+        if(!it.r.length||plural(it.r[0].w)!==plural(q.w))return;
+        con[it.rub]=(con[it.rub]||0)+(mejor(q,it.n,pega,false)>=7?1:0);
+      });
+      q.rubros=Object.keys(con).filter(function(r){return !con[r];});
+    });
+    /* "té de boldo", "infusión de manzanilla": el producto se llama Boldo o Manzanilla,
+       a secas. Vale si en el rubro de infusiones hay alguno con el resto de lo escrito. */
+    var INF=/^(?:TE|TES|INFUSION|INFUSIONES|TISANA|TISANAS|HIERBA|HIERBAS|YUYO|YUYOS)$/;
+    var resto=qs.filter(function(q){return q.w&&!INF.test(q.w);});
+    if(resto.length&&resto.length<qs.length&&items.some(function(it){
+      return it.rub.indexOf('INFUSION')>=0&&resto.every(function(q){return mejor(q,it.n,pega,q.ult)>=6;});
+    }))qs.forEach(function(q){q.infusion=INF.test(q.w||'');});
+
     function puntos(q,it,f){
+      if(q.rubros&&q.rubros.indexOf(it.rub)>=0&&f===pega)return 14;
+      if(q.infusion&&it.rub.indexOf('INFUSION')>=0)return Math.max(2,mejor(q,it.n,f,q.ult));
       if(q.sello)return q.re.test(it.nom)?10:(it.sellos.indexOf(q.sello)>=0||q.re.test(it.rub)?6:0);
       if(q.frase)return it.nom.indexOf(q.frase)>=0?10:0;
       return Math.max(mejor(q,it.n,f,q.ult),mejor(q,it.m,f,q.ult)*.9,f===pega?mejor(q,it.e,f,false)*.5:0);

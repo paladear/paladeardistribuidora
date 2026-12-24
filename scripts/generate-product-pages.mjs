@@ -236,7 +236,7 @@ function barra(volverA){
 }
 
 function miniCard(q){
-  const img = q.tieneFoto ? BASE+'fotos/'+q.id+'.webp' : '';
+  const img = q.foto;
   return `<a class="pdrel-card" href="${BASE}p/${esc(q.slug)}/">`
     + `<span class="pdrel-img">${img?`<img src="${esc(img)}" alt="${esc(q.nombre)}" loading="lazy" decoding="async" width="200" height="200">`:'<span class="product-image-placeholder" aria-hidden="true"></span>'}</span>`
     + `<span class="pdrel-nom"><b class="nom-p">${esc(q.nombre)}</b>${q.marca?`<span class="nom-meta"><em class="nom-m">${esc(q.marca)}</em></span>`:''}</span>`
@@ -244,8 +244,8 @@ function miniCard(q){
     + `</a>`;
 }
 
-function paginaProducto(p, hermanos, hayFoto){
-  const img = hayFoto ? BASE+'fotos/'+p.id+'.webp' : '';
+function paginaProducto(p, hermanos){
+  const img = p.foto;
   const titulo = p.nombre + (p.marca?' '+p.marca:'') + ' por mayor | Paladear Distribuidora';
   const descMeta = recorte(
     p.desc || (p.nombre+(p.marca?' de '+p.marca:'')+'. Venta mayorista '+(p.porKilo?'con precio por kilo':'por bulto cerrado de '+p.bultoLabel)+'. Precios sin IVA. Paladear Distribuidora, Mendoza.'),
@@ -359,9 +359,17 @@ const descs = descsDeInfoMin(infoMinRaw.replace(/\r\n?/g,'\n'));
 const productos = buildProducts(pricesRaw.replace(/\r\n?/g,'\n'), fichas, panel.rubrosOcultos||[], descs);
 if(productos.length<150) throw new Error('Solo '+productos.length+' productos; se cancela para no romper lo publicado');
 
-for(const p of productos){
-  p.tieneFoto = !!fotosPropias[p.id] || existsSync(path.join(SALIDA,'fotos',p.id+'.webp'));
+/* La misma foto que muestra el catalogo. Las del panel se guardan con la extension
+   con que se cargaron (webp o jpg): armar siempre .webp dejaba rotas a las cargadas
+   en jpg. Las mas viejas, que no estan en fotos/, viven en Cloudinary. */
+const hayArchivo = f => existsSync(path.join(SALIDA,'fotos',f));
+function fotoDe(id){
+  const exts=[...new Set([fotosPropias[id],((panel.fotos||{})[id]||{}).ext,'webp','jpg','jpeg','png'].filter(e=>typeof e==='string'&&e))];
+  const ext=exts.find(e=>hayArchivo(id+'.'+e));
+  if(ext) return BASE+'fotos/'+id+'.'+ext;
+  return (fichas[id]||{}).imagen ? 'https://res.cloudinary.com/hswu4zpv/image/upload/f_auto,q_auto,w_900/'+id : '';
 }
+for(const p of productos) p.foto = fotoDe(p.id);
 
 const porRubro=new Map();
 for(const p of productos){ if(!porRubro.has(p.rubro)) porRubro.set(p.rubro,[]); porRubro.get(p.rubro).push(p); }
@@ -371,12 +379,12 @@ await rm(path.join(SALIDA,'c'),{recursive:true,force:true});
 
 let nFotos=0, nSinStock=0;
 for(const p of productos){
-  if(p.tieneFoto) nFotos++;
+  if(p.foto) nFotos++;
   if(p.sinStock) nSinStock++;
   const hermanos=(porRubro.get(p.rubro)||[]).filter(h=>h.id!==p.id).slice(0,8);
   const dir=path.join(SALIDA,'p',p.slug);
   await mkdir(dir,{recursive:true});
-  await writeFile(path.join(dir,'index.html'), paginaProducto(p,hermanos,p.tieneFoto));
+  await writeFile(path.join(dir,'index.html'), paginaProducto(p,hermanos));
 }
 for(const [rubro,prods] of porRubro){
   const dir=path.join(SALIDA,'c',prods[0].rubroSlug);

@@ -2432,7 +2432,8 @@ html.android-ui .tutb-rmay .tutb-pill{background:#b86f61}
   <div id="chat-msgs"></div>
 </div>
 
-<script src="buscador.js?v=1"></script>
+<script src="buscador.js?v=2"></script>
+<script src="zonas-envio.js?v=1"></script>
 <script>
 (function(){
 const RUBRO_MAP={'FRUTOS SECOS':{id:'frutos',n:'Frutos Secos',ic:'🥜'},'DESHIDRATADOS':{id:'deshidratados',n:'Deshidratados',ic:'🍇'},'SEMILLAS':{id:'semillas',n:'Semillas',ic:'🌻'},'ESPECIAS':{id:'especias',n:'Especias',ic:'🌿'},'INFUSIONES Y HIERBAS':{id:'infusiones',n:'Infusiones y Hierbas',ic:'🍵'},'CEREALES':{id:'cereales',n:'Cereales',ic:'🥣'},'GRANOS Y LEGUMBRES':{id:'granos',n:'Granos y Legumbres',ic:'🫘'},'HARINAS':{id:'harinas',n:'Harinas',ic:'🌾'},'PRODUCTOS SIN TACC':{id:'sintacc',n:'Sin TACC',ic:'🌱'},'DULCES, MIEL Y CHOCOLATES':{id:'dulces',n:'Dulces, Miel y Chocolates',ic:'🍯'},'AZUCAR, CACAO Y REPOSTERIA':{id:'reposteria',n:'Azúcar, Cacao y Repostería',ic:'🍫'},'MANTECAS Y PASTAS':{id:'mantecas',n:'Mantecas y Pastas',ic:'🧈'},'ACEITES Y VINAGRES':{id:'aceites',n:'Aceites y Vinagres',ic:'🫙'},'ACEITUNAS':{id:'aceitunas',n:'Aceitunas',ic:'🫒'},'ENCURTIDOS':{id:'encurtidos',n:'Encurtidos',ic:'🥒'},'TOMATE TRITURADO':{id:'tomate',n:'Tomate',ic:'🍅'},'SNACK':{id:'snack',n:'Snacks',ic:'🍿'},'SUPLEMENTOS':{id:'suplementos',n:'Suplementos',ic:'💊'},'LINEA GOURMET':{id:'gourmet',n:'Línea Gourmet',ic:'⭐'},'BEBIDAS':{id:'bebidas',n:'Bebidas',ic:'🥤'},'VINOS':{id:'vinos',n:'Vinos y Licores',ic:'🍷'},'PRODUCTOS DE FRIO':{id:'frio',n:'Productos de Frío',ic:'❄️'},'PRODUCTOS CONGELADOS':{id:'congelados',n:'Congelados',ic:'🧊'},'PALADEAR HOME':{id:'home',n:'Paladear Home',ic:'🏠'}};
@@ -4388,11 +4389,38 @@ function _restoreAppState() {
   }
 }
 
-// Llamar al restaurar cuando el DOM esté listo
+/* Entrar directo a un producto: ?producto=almendras-carmel-2445. Es lo que manda el
+   boton "Ver en el catálogo" de las paginas /p/, que son las que abre Google. Vale el
+   numero de articulo del final: el nombre puede cambiar y el link sigue andando.
+   Si el producto ya no esta, queda el catalogo abierto. */
+function _linkProductoMay(){
+  try{ return (String(new URLSearchParams(location.search).get('producto')||'').match(/(?:^|-)(\d+)$/)||[])[1]||''; }
+  catch(e){ return ''; }
+}
+function _abrirProductoDesdeURL(){
+  const art = _linkProductoMay();
+  if (!art) return;
+  // Fuera de la portada: ahi es donde sale la ventana del cupon, que lo taparia.
+  if (typeof mayShowProducts === 'function') mayShowProducts({scroll:false}); else switchTab('mayorista');
+  let intentos = 0;
+  const esperar = setInterval(function(){
+    intentos++;
+    // Se espera la lista de hoy, no la guardada, para no mostrar un precio viejo.
+    if (!window._mayListaDeHoy && intentos <= (PRODS_MAY.length ? 40 : 120)) return;
+    clearInterval(esperar);
+    if (_buscando() || document.getElementById('productDetailMay')) return;   // ya está en otra cosa
+    const p = PRODS_MAY.find(x => x[12] && String(x[12].artId) === art);
+    if (p) openProductDetailMay(p[0]);
+  }, 100);
+}
+
+// Llamar al restaurar cuando el DOM esté listo. Un link a un producto manda sobre
+// lo que se estaba mirando antes.
+const _alEntrar = () => _linkProductoMay() ? _abrirProductoDesdeURL() : _restoreAppState();
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', _restoreAppState);
+  document.addEventListener('DOMContentLoaded', _alEntrar);
 } else {
-  setTimeout(_restoreAppState, 100);
+  setTimeout(_alEntrar, 100);
 }
 
 /* ── MIX BUILDER ── */
@@ -5403,6 +5431,7 @@ function cargarMayorista() {
       try{ _reanclarCarritoMay(); }catch(e){}
       const catIds = [...new Set(PRODS_MAY.map(p => p[1]))];
       CATS_MAY = Object.values(RUBRO_MAP).filter(c => catIds.includes(c.id));
+      window._mayListaDeHoy = true;   // ya no es la copia guardada en el telefono
       console.log('✅ Lista Mayorista: ' + PRODS_MAY.length + ' productos, ' + CATS_MAY.length + ' categorías');
       // Guardar en localStorage para uso offline
       try{localStorage.setItem(_LS('paladear_may_v1'),JSON.stringify({cats:CATS_MAY,prods:PRODS_MAY,bultoMap:MAY_BULTO_MAP,ts:Date.now()}));}catch(e){}
@@ -7259,34 +7288,10 @@ function _coSet(id, val) {
    lo retira. Se preguntan una sola vez: quedan guardados en el mismo perfil que
    ya recuerda el nombre y la dirección, así que el pedido siguiente no agrega
    ningún paso. */
-var _GRAN_MENDOZA = [
-  'capital','ciudad','ciudad de mendoza','mendoza','godoy cruz','guaymallen','las heras',
-  'lujan de cuyo','lujan','maipu',
-  // Barrios y distritos que la gente escribe en vez del departamento
-  'dorrego','villa nueva','san jose','san francisco del monte','el challao','panquehua',
-  'el bermejo','el sauce','rodeo de la cruz','villa hipodromo','gobernador benegas',
-  'chacras de coria','carrodilla','vistalba','perdriel','mayor drummond','la puntilla',
-  'coquimbito','general gutierrez','gutierrez','luzuriaga','russell','pedro molina',
-  'nueva ciudad','5ta seccion','quinta seccion','4ta seccion','cuarta seccion','challao'
-];
-
-function _sinTildes(s){
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/* ¿La dirección queda fuera del Gran Mendoza? Si la provincia no es Mendoza, sí.
-   Si es Mendoza, se mira la localidad: lo que no reconocemos se toma como
-   interior, que es el lado seguro (mejor pedir los datos de más que quedarse
-   sin ellos cuando el pedido ya salió). */
+/* ¿La dirección queda fuera del Gran Mendoza? Las localidades están en
+   zonas-envio.js, el mismo archivo de la minorista. */
 function _esInterior(loc, prov){
-  var p = _sinTildes(prov);
-  if (p && p.indexOf('mendoza') < 0) return true;
-  var l = _sinTildes(loc);
-  if (!l) return false;
-  return !_GRAN_MENDOZA.some(function(x){
-    return l === x || l.indexOf(x) >= 0 || (x.length > 4 && x.indexOf(l) >= 0);
-  });
+  return typeof window.zonaEnvio === 'function' && window.zonaEnvio(loc, prov) === 'lejos';
 }
 
 /* La localidad y la provincia de lo que esté elegido ahora: una dirección

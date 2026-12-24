@@ -445,6 +445,31 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
   .cant .b-consultar{width:100%;box-sizing:border-box;padding-left:2px;padding-right:2px;text-align:center;font-size:10.5px}
 }
 @media(max-width:350px){.prod-thumb{display:none}}
+/* ===== Cupon de descuento: mismo aspecto que en la tienda ===== */
+.checkout-summary s{color:var(--muted-fg);opacity:.75;font-weight:400;margin-right:5px}
+.co-cupon{padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0}
+.co-cupon-caja{border-radius:14px;background:linear-gradient(135deg,#0d3a63,#14538c);padding:15px 16px 16px;color:#fff}
+.co-cupon-tit{display:block;font-size:15px;font-weight:800;line-height:1.25}
+.co-cupon-caja small{display:block;margin-top:2px;font-size:12.5px;color:#c7dcef}
+.co-cupon-form{display:flex;gap:8px;margin-top:11px}
+.co-cupon-form input{flex:1;min-width:0;height:44px;padding:0 12px;border:1.5px solid #fff;border-radius:10px;background:#fff;color:var(--fg);font:inherit;font-size:16px;text-transform:uppercase}
+.co-cupon-form input::placeholder{text-transform:none}
+.co-cupon-form button{flex-shrink:0;height:44px;padding:0 17px;border:0;border-radius:10px;background:linear-gradient(180deg,#ffe3a6,#eec070);color:#4a3208;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.co-cupon-form button:disabled{opacity:.65;cursor:default}
+.co-cupon-form :focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
+.co-cupon-msg{margin:9px 0 0;font-size:12.5px;line-height:1.35}
+.co-cupon-msg:empty{display:none}
+.co-cupon-msg.err{color:#c0392b}
+.co-cupon-msg.ok{color:#1e7a4b}
+.co-cupon-ok{display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;border:1.5px solid #b9d3e8;border-radius:14px;background:#eef5fb}
+.co-cupon-ok:focus{outline:none}
+.co-cupon-ok-ic{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#14538c;color:#fff}
+.co-cupon-ok-ic svg{width:17px;height:17px}
+.co-cupon-ok-txt{flex:1;min-width:0;line-height:1.3;color:#0d3a63;overflow-wrap:anywhere}
+.co-cupon-ok-txt b{display:block;font-size:14.5px;font-weight:800}
+.co-cupon-ok-txt span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#14538c}
+.co-cupon-ok button{flex-shrink:0;min-height:44px;padding:0 10px;border:0;background:none;font:inherit;font-size:13px;color:var(--muted-fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.co-cupon[hidden],.co-cupon-caja[hidden],.co-cupon-ok[hidden],.co-cupon small[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -536,7 +561,8 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 </div>
 
 
-<script src="buscador.js?v=1"></script>
+<script src="buscador.js?v=2"></script>
+<script src="zonas-envio.js?v=1"></script>
 <script>
 const WA='5492615652251';   // WhatsApp mayorista
 const MIN_PRIMER_PEDIDO=150000;  // mínimo SOLO para el primer pedido; después se compra sin mínimo
@@ -1102,34 +1128,10 @@ function _coSet(id, val) {
    lo retira. Se preguntan una sola vez: quedan guardados en el mismo perfil que
    ya recuerda el nombre y la dirección, así que el pedido siguiente no agrega
    ningún paso. */
-var _GRAN_MENDOZA = [
-  'capital','ciudad','ciudad de mendoza','mendoza','godoy cruz','guaymallen','las heras',
-  'lujan de cuyo','lujan','maipu',
-  // Barrios y distritos que la gente escribe en vez del departamento
-  'dorrego','villa nueva','san jose','san francisco del monte','el challao','panquehua',
-  'el bermejo','el sauce','rodeo de la cruz','villa hipodromo','gobernador benegas',
-  'chacras de coria','carrodilla','vistalba','perdriel','mayor drummond','la puntilla',
-  'coquimbito','general gutierrez','gutierrez','luzuriaga','russell','pedro molina',
-  'nueva ciudad','5ta seccion','quinta seccion','4ta seccion','cuarta seccion','challao'
-];
-
-function _sinTildes(s){
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/* ¿La dirección queda fuera del Gran Mendoza? Si la provincia no es Mendoza, sí.
-   Si es Mendoza, se mira la localidad: lo que no reconocemos se toma como
-   interior, que es el lado seguro (mejor pedir los datos de más que quedarse
-   sin ellos cuando el pedido ya salió). */
+/* ¿La dirección queda fuera del Gran Mendoza? Las localidades están en
+   zonas-envio.js, el mismo archivo de la minorista. */
 function _esInterior(loc, prov){
-  var p = _sinTildes(prov);
-  if (p && p.indexOf('mendoza') < 0) return true;
-  var l = _sinTildes(loc);
-  if (!l) return false;
-  return !_GRAN_MENDOZA.some(function(x){
-    return l === x || l.indexOf(x) >= 0 || (x.length > 4 && x.indexOf(l) >= 0);
-  });
+  return typeof window.zonaEnvio === 'function' && window.zonaEnvio(loc, prov) === 'lejos';
 }
 
 /* La localidad y la provincia de lo que esté elegido ahora: una dirección
@@ -1309,6 +1311,7 @@ function abrirCheckout() {
   document.getElementById('coStep2Dom').classList.add('hidden');
   document.getElementById('coTitle').textContent = 'Finalizar pedido';
   document.getElementById('coBtnBack').style.display = 'none';
+  _coCuponPreparar();
   _coRenderSummary();
   document.getElementById('checkoutOverlay').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -1335,11 +1338,100 @@ function _coBack() {
 }
 window._coBack = _coBack;
 
+/* ===== Cupones de descuento =====
+   Los mismos de la tienda: salen de cupones.json y se validan igual que en
+   index.html. En la lista el pago del envio es siempre por transferencia, asi que
+   aca no existe el caso "con efectivo no suma". */
+var _coCupon = null, _coCuponesProm = null;
+
+function _coCuponCargar(){
+  if(!_coCuponesProm){
+    _coCuponesProm = fetch('cupones.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('cupones '+r.status); return r.json(); })
+      .then(function(j){ return (j && Array.isArray(j.cupones)) ? j.cupones : []; });
+    _coCuponesProm.catch(function(){ _coCuponesProm=null; });   // el proximo intento vuelve a pedirla
+  }
+  return _coCuponesProm;
+}
+
+/* Devuelve '' si el cupon sirve, o el motivo para mostrarle al cliente.
+   Las fechas se arman sin zona horaria, asi que valen en la hora del cliente:
+   'hasta' es el ultimo dia INCLUSIVE (de ahi el 23:59:59). */
+function _coCuponMotivo(c){
+  if(!c) return 'Ese código no existe.';
+  if(c.activo===false) return 'Ese cupón no está disponible.';
+  if(c.desde){ var d=new Date(c.desde+'T00:00:00'); if(!isNaN(d.getTime()) && new Date()<d) return 'Ese cupón todavía no está disponible.'; }
+  if(c.hasta){ var h=new Date(c.hasta+'T23:59:59'); if(!isNaN(h.getTime()) && new Date()>h) return 'Ese cupón ya venció.'; }
+  var pct=Number(c.porcentaje);
+  if(!(pct>0 && pct<=100)) return 'Ese cupón no es válido.';
+  return '';
+}
+
+function _coCuponDescuento(total){
+  if(_coCupon && _coCuponMotivo(_coCupon)) _coCupon=null;     // vencio con la pagina abierta
+  return (_coCupon && total>0) ? Math.round(total * _coCupon.porcentaje / 100) : 0;
+}
+function _coCuponDecir(txt, ok){
+  var el=document.getElementById('coCuponMsg');
+  el.className='co-cupon-msg'+(txt?(ok?' ok':' err'):'');
+  el.textContent=txt||'';
+}
+/* La caja para cargar el codigo O la tarjeta de "aplicado", nunca las dos. */
+function _coCuponPintar(dto){
+  document.getElementById('coCuponCaja').hidden=!!_coCupon;
+  document.getElementById('coCuponOk').hidden=!_coCupon;
+  if(!_coCupon) return;
+  document.getElementById('coCuponOkTit').textContent='Cupón '+_coCupon.codigo+' aplicado';
+  document.getElementById('coCuponOkDet').textContent='Ahorrás $'+fmt(dto)+' ('+_coCupon.porcentaje+'%)';
+}
+/* Al abrir el checkout: si no hay ningun cupon vigente, la caja no aparece. */
+function _coCuponPreparar(){
+  _coCuponDecir('',true);
+  _coCuponCargar().then(function(lista){
+    var c=lista.filter(function(x){ return !_coCuponMotivo(x); })[0];
+    document.getElementById('coCupon').hidden=!c;
+    if(!c) return;
+    var p=c.hasta?String(c.hasta).split('-'):[], v=document.getElementById('coCuponVig');
+    v.hidden=p.length!==3;
+    if(p.length===3) v.textContent='Válido hasta el '+p[2]+'/'+p[1];
+  }).catch(function(){ document.getElementById('coCupon').hidden=!_coCupon; });
+}
+function coCuponAplicar(){
+  var i=document.getElementById('coCuponInput'), b=document.getElementById('coCuponBtn');
+  if(i.readOnly) return;
+  var cod=(i.value||'').trim().toUpperCase();
+  if(!cod){ _coCuponDecir('Escribí el código del cupón.',false); i.focus(); return; }
+  _coCuponDecir('Verificando…',true);
+  i.readOnly=b.disabled=true;
+  var corte=new Promise(function(_,no){ setTimeout(function(){ no(new Error('demora')); },12000); });
+  Promise.race([_coCuponCargar(),corte]).then(function(lista){
+    i.readOnly=b.disabled=false;
+    var c=lista.filter(function(x){ return String(x.codigo||'').trim().toUpperCase()===cod; })[0];
+    var motivo=_coCuponMotivo(c);
+    _coCupon=motivo?null:{codigo:cod, porcentaje:Number(c.porcentaje), desde:c.desde, hasta:c.hasta};
+    _coCuponDecir(motivo,false);
+    _coRenderSummary();
+    if(_coCupon) document.getElementById('coCuponOk').focus({preventScroll:true});
+  }).catch(function(){
+    _coCuponesProm=null;
+    i.readOnly=b.disabled=false;
+    _coCuponDecir('No pudimos verificar el código. Revisá tu conexión y probá de nuevo.',false);
+  });
+}
+function coCuponQuitar(){
+  _coCupon=null;
+  var i=document.getElementById('coCuponInput'); i.value='';
+  _coCuponDecir('',true);
+  _coRenderSummary();
+  i.focus({preventScroll:true});
+}
+
 function _coRenderSummary() {
-  var t = totales();
+  var t = totales(), dto = _coCuponDescuento(t.final);
   document.getElementById('coSummary').innerHTML =
     '<span>' + t.n + ' producto' + (t.n !== 1 ? 's' : '') + '</span>' +
-    '<span>Total: <b>$' + fmt(t.final) + '</b></span>';
+    '<span>Total: ' + (dto ? '<s>$' + fmt(t.final) + '</s>' : '') + '<b>$' + fmt(t.final - dto) + '</b></span>';
+  _coCuponPintar(dto);
 }
 
 function coElegirEntrega(tipo) {
@@ -1529,7 +1621,12 @@ function coEnviar() {
     var p = PRODS.find(function(x){return x.id===id;}), it = pedido[id];
     msg += '*' + it.cant + '* - ' + p.nombre + ' (' + p.bultoLabel + (porKilo(p) ? '' : ' por bulto') + ')' + datoTexto(p) + '\n   $' + fmt(subtotalDe(p,it)) + '\n';
   });
-  msg += '\n*TOTAL: $' + fmt(t.total) + '*\n_(Lista Mayorista)_';
+  var tot = t.total, _dto = _coCuponDescuento(tot);
+  if (_dto) {
+    msg += '\nSubtotal: $' + fmt(tot) + '\n🎟️ Cupón ' + _coCupon.codigo + ' (-' + _coCupon.porcentaje + '%): -$' + fmt(_dto);
+    tot -= _dto;   // el pedido se guarda con el total ya descontado
+  }
+  msg += '\n*TOTAL: $' + fmt(tot) + '*\n_(Lista Mayorista)_';
   msg += deliveryMsg + '\n\n_Pedido armado desde la lista mayorista_';
   var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
@@ -1561,7 +1658,7 @@ function coEnviar() {
     var d=new Date();
     var fecha=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
     var snap=ids.map(function(id){var p=PRODS.find(function(x){return x.id===id;});return {pid:p.id,n:p.nombre,c:pedido[id].cant,l1:p.pb,_sub:subtotalDe(p,pedido[id])};});
-    hist.unshift({n:num,fecha:fecha,total:t.total,count:snap.length,direccion:(typeof direccion!=='undefined'?direccion:''),cart:snap});
+    hist.unshift({n:num,fecha:fecha,total:tot,count:snap.length,direccion:(typeof direccion!=='undefined'?direccion:''),cart:snap});
     if(hist.length>50)hist=hist.slice(0,50);
     localStorage.setItem(PEDIDOS_KEY,JSON.stringify(hist));
   }catch(e){}
@@ -1627,6 +1724,7 @@ function pintarBanner(){
 
 document.getElementById('printFecha').textContent='Precios actualizados al '+new Date().toLocaleDateString('es-AR')+' · Venta únicamente por bulto cerrado';
 recuperar();
+_coCuponCargar().catch(function(){});   // asi la caja del cupon ya esta lista al finalizar
 cargar();
 </script>
 <div id="checkoutOverlay" class="checkout-overlay hidden" onclick="if(event.target===this)cerrarCheckout()">
@@ -1641,6 +1739,24 @@ cargar();
     </div>
     <!-- Resumen -->
     <div class="checkout-summary" id="coSummary"></div>
+    <!-- Cupon: aparece solo si en cupones.json hay alguno vigente -->
+    <div class="co-cupon" id="coCupon" hidden>
+      <div class="co-cupon-ok" id="coCuponOk" role="group" aria-labelledby="coCuponOkTit" aria-describedby="coCuponOkDet" tabindex="-1" hidden>
+        <span class="co-cupon-ok-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="co-cupon-ok-txt" aria-live="polite"><b id="coCuponOkTit"></b><span id="coCuponOkDet"></span></div>
+        <button type="button" aria-label="Quitar cupón" onclick="coCuponQuitar()">Quitar</button>
+      </div>
+      <div class="co-cupon-caja" id="coCuponCaja">
+        <label class="co-cupon-tit" for="coCuponInput">¿Tenés un código de descuento?</label>
+        <small id="coCuponVig" hidden></small>
+        <div class="co-cupon-form">
+          <input id="coCuponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 maxlength="24" placeholder="Código del cupón" onkeydown="if(event.key==='Enter'){event.preventDefault();coCuponAplicar();}">
+          <button type="button" id="coCuponBtn" onclick="coCuponAplicar()">Aplicar</button>
+        </div>
+      </div>
+      <p class="co-cupon-msg" id="coCuponMsg" role="status" aria-live="polite"></p>
+    </div>
     <!-- Body dinámico -->
     <div class="checkout-body" id="coBody">
       <!-- Step 1 -->
